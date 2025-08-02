@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="👨‍💼 Create Admin Account"
+        android:text="👨‍👩‍👧‍👦 Create Parent Account"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="@color/colorPrimary"
@@ -19,7 +19,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Create the first admin account to manage the app:"
+        android:text="Create the first parent account to manage the app:"
         android:textSize="14sp"
         android:textColor="@android:color/darker_gray"
         android:layout_marginBottom="16dp" />
@@ -58,7 +58,7 @@
         android:id="@+id/btn_create_admin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Create Admin Account"
+        android:text="Create Parent Account"
         android:textSize="16sp"
         android:padding="12dp"
         android:background="@drawable/button_background"

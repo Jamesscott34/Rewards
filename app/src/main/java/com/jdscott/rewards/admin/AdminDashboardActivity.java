@@ -91,9 +91,26 @@ public class AdminDashboardActivity extends AppCompatActivity {
         // Set up button click listeners
         addChildButton.setOnClickListener(v -> showAddChildDialog());
         logoutButton.setOnClickListener(v -> logout());
+        
+        // Set activity title to be more family-friendly
+        setTitle("Parent Dashboard");
 
         // Load child accounts
         loadChildren();
+        
+        // Debug: Show total children count
+        new Thread(() -> {
+            try {
+                int childCount = database.childDao().getChildCount();
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Total children in database: " + childCount, Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Database error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
     }
 
     /**
@@ -102,12 +119,21 @@ public class AdminDashboardActivity extends AppCompatActivity {
      */
     private void loadChildren() {
         new Thread(() -> {
-            List<Child> children = database.childDao().getAllChildren().getValue();
-            if (children != null) {
+            try {
+                List<Child> children = database.childDao().getAllChildrenSync();
                 runOnUiThread(() -> {
                     childrenList.clear();
-                    childrenList.addAll(children);
+                    if (children != null) {
+                        childrenList.addAll(children);
+                        Toast.makeText(AdminDashboardActivity.this, "Loaded " + children.size() + " children", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(AdminDashboardActivity.this, "No children found", Toast.LENGTH_SHORT).show();
+                    }
                     childrenAdapter.notifyDataSetChanged();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(AdminDashboardActivity.this, "Error loading children: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
             }
         }).start();
@@ -129,7 +155,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         // Create dialog
         AlertDialog dialog = builder.setView(dialogView)
-                .setTitle("Add New Child")
+                .setTitle("Add New Child Account")
                 .setCancelable(true)
                 .create();
 
@@ -164,12 +190,18 @@ public class AdminDashboardActivity extends AppCompatActivity {
             
             // Insert child account in background thread
             new Thread(() -> {
-                database.childDao().insert(child);
-                runOnUiThread(() -> {
-                    dialog.dismiss();
-                    loadChildren();
-                    Toast.makeText(AdminDashboardActivity.this, "Child account created successfully!", Toast.LENGTH_SHORT).show();
-                });
+                try {
+                    database.childDao().insert(child);
+                    runOnUiThread(() -> {
+                        dialog.dismiss();
+                        loadChildren();
+                        Toast.makeText(AdminDashboardActivity.this, "Child account created successfully! Name: " + name, Toast.LENGTH_LONG).show();
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(AdminDashboardActivity.this, "Error creating child account: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+                }
             }).start();
         });
 
@@ -194,6 +226,23 @@ public class AdminDashboardActivity extends AppCompatActivity {
     }
 
     /**
+     * Handles the back button press to return to login screen.
+     */
+    @Override
+    public void onBackPressed() {
+        // Clear session data
+        preferences.edit()
+                .remove(Constants.PREF_CURRENT_USER_ID)
+                .remove(Constants.PREF_CURRENT_USER_TYPE)
+                .apply();
+
+        // Navigate to main activity and clear activity stack
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+    }
+
+    /**
      * Navigates to the child details activity for the specified child.
      * 
      * @param child The child account to view details for
@@ -203,5 +252,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
         intent.putExtra("child_id", child.getId());
         intent.putExtra("child_name", child.getName());
         startActivity(intent);
+    }
+
+    /**
+     * Deletes a child account from the database.
+     * Shows confirmation dialog before deletion.
+     * 
+     * @param child The child account to delete
+     */
+    public void deleteChild(Child child) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Delete Child Account")
+                .setMessage("Are you sure you want to delete " + child.getName() + "? This action cannot be undone.")
+                .setPositiveButton("Delete", (dialog, which) -> {
+                    new Thread(() -> {
+                        try {
+                            database.childDao().deleteChild(child.getId());
+                            runOnUiThread(() -> {
+                                loadChildren();
+                                Toast.makeText(AdminDashboardActivity.this, 
+                                    "Child account deleted: " + child.getName(), Toast.LENGTH_SHORT).show();
+                            });
+                        } catch (Exception e) {
+                            runOnUiThread(() -> {
+                                Toast.makeText(AdminDashboardActivity.this, 
+                                    "Error deleting child: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                            });
+                        }
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 } 

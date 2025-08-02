@@ -1,0 +1,93 @@
+/**
+ * App Module Build Configuration for Children's Rewards App
+ * 
+ * This file configures the main app module build settings including:
+ * - Android application plugin and namespace
+ * - SDK versions and compatibility settings
+ * - Build types (debug/release) and optimization
+ * - Dependencies for UI, database, security, and testing
+ * 
+ * The app targets Android API 35 (Android 15) with minimum SDK 27 (Android 8.1).
+ * Uses Java 11 for compilation and includes Room database, Material Design,
+ * and security libraries for offline functionality.
+ * 
+ * @author Development Team
+ * @version 1.0.0
+ * @since 2024
+ */
+
+// Android Application plugin - provides Android-specific build tasks and configurations
+plugins {
+    id 'com.android.application'
+}
+
+// Android-specific build configuration
+android {
+    // Package namespace for the application
+    namespace 'com.jdscott.rewards'
+    // Android SDK version to compile against (Android 15)
+    compileSdk 35
+
+    // Default configuration for all build variants
+    defaultConfig {
+        // Unique application identifier for the Play Store
+        applicationId "com.jdscott.rewards"
+        // Minimum Android version supported (Android 8.1)
+        minSdk 27
+        // Target Android version (Android 15)
+        targetSdk 35
+        // Internal version code for Play Store updates
+        versionCode 1
+        // User-visible version name
+        versionName "1.0"
+
+        // Test runner for instrumentation tests
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Build type configurations
+    buildTypes {
+        // Release build configuration
+        release {
+            // Disable code minification for simplicity (can be enabled for production)
+            minifyEnabled false
+            // ProGuard rules for code optimization and obfuscation
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    
+    // Java compilation settings
+    compileOptions {
+        // Use Java 11 features for compilation
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+// Project dependencies
+dependencies {
+    // Core Android libraries
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'com.google.android.material:material:1.11.0'
+    
+    // Architecture Components
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.7.0'
+    
+    // Room Database
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+    
+    // Security and Preferences
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation 'androidx.preference:preference:1.2.1'
+    
+    // Testing dependencies
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+} 

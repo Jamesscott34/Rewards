@@ -17,6 +17,10 @@
         android:gravity="center"
         android:layout_marginBottom="32dp" />
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -25,6 +29,10 @@
         android:textColor="@android:color/white"
         android:gravity="center"
         android:layout_marginBottom="16dp" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
 
     <TextView
         android:layout_width="wrap_content"

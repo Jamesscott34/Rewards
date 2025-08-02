@@ -17,31 +17,61 @@
         android:gravity="center"
         android:layout_marginBottom="48dp" />
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Choose your login type:"
-        android:textSize="18sp"
+        android:text="Login"
+        android:textSize="20sp"
+        android:textStyle="bold"
         android:textColor="@android:color/white"
         android:gravity="center"
         android:layout_marginBottom="32dp" />
 
-    <Button
-        android:id="@+id/btn_admin_login"
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
+    <EditText
+        android:id="@+id/et_username"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="👨‍💼 Admin Login"
-        android:textSize="16sp"
+        android:hint="Username or Name"
+        android:inputType="text"
         android:padding="16dp"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/button_background"
-        android:textColor="@android:color/white" />
+        android:background="@drawable/edit_text_background"
+        android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary" />
 
-    <Button
-        android:id="@+id/btn_child_login"
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
+    <EditText
+        android:id="@+id/et_password"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="👶 Child Login"
+        android:hint="Password"
+        android:inputType="textPassword"
+        android:padding="16dp"
+        android:layout_marginBottom="32dp"
+        android:background="@drawable/edit_text_background"
+        android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp" />
+
+    <Button
+        android:id="@+id/btn_login"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login"
         android:textSize="16sp"
         android:padding="16dp"
         android:background="@drawable/button_background"

@@ -59,6 +59,15 @@ public interface AdminDao {
     LiveData<List<Admin>> getAllAdmins();
 
     /**
+     * Retrieves all admin accounts synchronously.
+     * Used for checking if admin accounts exist.
+     * 
+     * @return List containing all admin accounts
+     */
+    @Query("SELECT * FROM admins")
+    List<Admin> getAllAdminsSync();
+
+    /**
      * Counts the total number of admin accounts in the database.
      * Used to check if any admin accounts exist.
      * 

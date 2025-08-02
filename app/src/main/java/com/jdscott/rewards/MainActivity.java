@@ -28,12 +28,13 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.jdscott.rewards.auth.AdminLoginActivity;
-import com.jdscott.rewards.auth.ChildLoginActivity;
+import com.jdscott.rewards.auth.UnifiedLoginActivity;
 import com.jdscott.rewards.core.Constants;
 import com.jdscott.rewards.data.AppDatabase;
 import com.jdscott.rewards.data.entity.Admin;
 import com.jdscott.rewards.utils.SecurityUtils;
+
+import java.util.List;
 
 /**
  * Main activity that serves as the application entry point.
@@ -68,24 +69,45 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Checks if this is the first launch of the app.
-     * If it is, shows admin setup dialog. Otherwise, shows login options.
+     * If it is, shows parent setup dialog. Otherwise, shows login options.
      */
     private void checkFirstLaunch() {
         boolean isFirstLaunch = preferences.getBoolean(Constants.PREF_FIRST_LAUNCH, true);
         
         if (isFirstLaunch) {
-            // First time launch - create admin account
+            // First time launch - create parent account
             showAdminSetupDialog();
         } else {
-            // Not first launch - show login options
-            showLoginOptions();
+            // Not first launch - check if admin exists and show login
+            checkAdminExists();
         }
+    }
+    
+    /**
+     * Checks if an admin account exists in the database.
+     * If admin exists, shows login. Otherwise, shows admin setup.
+     */
+    private void checkAdminExists() {
+        new Thread(() -> {
+            // Check if any admin accounts exist
+            List<Admin> admins = database.adminDao().getAllAdminsSync();
+            
+            runOnUiThread(() -> {
+                if (admins != null && !admins.isEmpty()) {
+                    // Admin exists - show login
+                    showLoginOptions();
+                } else {
+                    // No admin exists - show setup dialog
+                    showAdminSetupDialog();
+                }
+            });
+        }).start();
     }
 
     /**
-     * Shows a dialog for creating the initial admin account.
+     * Shows a dialog for creating the initial parent account.
      * This dialog is only shown on the first app launch.
-     * Validates input and creates a secure admin account.
+     * Validates input and creates a secure parent account.
      */
     private void showAdminSetupDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -127,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
-            // Create admin account with hashed password
+            // Create parent account with hashed password
             String hashedPassword = SecurityUtils.hashPassword(password);
             Admin admin = new Admin(username, hashedPassword);
             
@@ -141,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
                             .apply();
                     dialog.dismiss();
                     showLoginOptions();
-                    Toast.makeText(MainActivity.this, "Admin account created successfully!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Parent account created successfully!", Toast.LENGTH_SHORT).show();
                 });
             }).start();
         });
@@ -150,26 +172,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Shows the login options screen with buttons for Admin and Child login.
+     * Shows the unified login screen.
      * This screen is shown after first-time setup or on subsequent app launches.
      */
     private void showLoginOptions() {
-        setContentView(R.layout.activity_login_options);
-        
-        // Get references to login buttons
-        Button adminLoginButton = findViewById(R.id.btn_admin_login);
-        Button childLoginButton = findViewById(R.id.btn_child_login);
-
-        // Set up admin login button
-        adminLoginButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AdminLoginActivity.class);
-            startActivity(intent);
-        });
-
-        // Set up child login button
-        childLoginButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ChildLoginActivity.class);
-            startActivity(intent);
-        });
+        Intent intent = new Intent(this, UnifiedLoginActivity.class);
+        startActivity(intent);
     }
 } 

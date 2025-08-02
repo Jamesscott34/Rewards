@@ -18,6 +18,7 @@ package com.jdscott.rewards.admin;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -99,6 +100,9 @@ public class ChildrenAdapter extends RecyclerView.Adapter<ChildrenAdapter.ChildV
         
         /** TextView for displaying additional information */
         private TextView pointsTextView;
+        
+        /** Button for deleting the child account */
+        private Button deleteButton;
 
         /**
          * Constructor for ChildViewHolder.
@@ -112,12 +116,21 @@ public class ChildrenAdapter extends RecyclerView.Adapter<ChildrenAdapter.ChildV
             // Initialize views
             nameTextView = itemView.findViewById(R.id.tv_child_name);
             pointsTextView = itemView.findViewById(R.id.tv_child_points);
+            deleteButton = itemView.findViewById(R.id.btn_delete_child);
 
             // Set up click listener for navigation to child details
             itemView.setOnClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
                     activity.viewChildDetails(children.get(position));
+                }
+            });
+
+            // Set up delete button click listener
+            deleteButton.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (position != RecyclerView.NO_POSITION) {
+                    activity.deleteChild(children.get(position));
                 }
             });
         }

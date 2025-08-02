@@ -100,7 +100,13 @@ public class ChildLoginActivity extends AppCompatActivity {
             
             // Handle result on UI thread
             runOnUiThread(() -> {
-                if (child != null && SecurityUtils.verifyPassword(password, child.getPasswordHash())) {
+                if (child == null) {
+                    // Child not found - show debug message
+                    Toast.makeText(ChildLoginActivity.this, "Child not found: " + name, Toast.LENGTH_LONG).show();
+                } else if (!SecurityUtils.verifyPassword(password, child.getPasswordHash())) {
+                    // Password doesn't match - show debug message
+                    Toast.makeText(ChildLoginActivity.this, "Password incorrect for: " + name, Toast.LENGTH_LONG).show();
+                } else {
                     // Login successful - save session state
                     preferences.edit()
                             .putInt(Constants.PREF_CURRENT_USER_ID, child.getId())
@@ -111,9 +117,6 @@ public class ChildLoginActivity extends AppCompatActivity {
                     Intent intent = new Intent(ChildLoginActivity.this, ChildDashboardActivity.class);
                     startActivity(intent);
                     finish();
-                } else {
-                    // Login failed - show error message
-                    Toast.makeText(ChildLoginActivity.this, "Invalid name or password", Toast.LENGTH_SHORT).show();
                 }
             });
         }).start();

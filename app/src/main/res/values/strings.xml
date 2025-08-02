@@ -2,7 +2,7 @@
     <string name="app_name">Children\'s Rewards</string>
     <string name="welcome_message">Welcome to your educational rewards app!</string>
     <string name="play_games_earn_points">Play games, earn points, and redeem rewards!</string>
-    <string name="admin_login">Admin Login</string>
+    <string name="admin_login">Parent Login</string>
     <string name="child_login">Child Login</string>
     <string name="choose_login_type">Choose your login type:</string>
     <string name="create_admin_account">Create Admin Account</string>

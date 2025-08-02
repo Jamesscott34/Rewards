@@ -23,6 +23,8 @@ public class RewardsActivity extends AppCompatActivity {
     private TextView weeklyCashTextView;
     private Button cashRedeemButton;
     private Button toyRedeemButton;
+    private Button randomButton;
+    private TextView appreciationTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,9 +39,12 @@ public class RewardsActivity extends AppCompatActivity {
         weeklyCashTextView = findViewById(R.id.tv_weekly_cash);
         cashRedeemButton = findViewById(R.id.btn_cash_redeem);
         toyRedeemButton = findViewById(R.id.btn_toy_redeem);
+        randomButton = findViewById(R.id.btn_random);
+        appreciationTextView = findViewById(R.id.tv_appreciation);
 
         cashRedeemButton.setOnClickListener(v -> showCashRedeemDialog());
         toyRedeemButton.setOnClickListener(v -> showToyRedeemDialog());
+        randomButton.setOnClickListener(v -> showRandomDialog());
 
         loadRewardsInfo();
     }
@@ -57,6 +62,9 @@ public class RewardsActivity extends AppCompatActivity {
 
             // Disable cash redeem button if no weekly cash available
             cashRedeemButton.setEnabled(weeklyCash > 0);
+            
+            // Show appreciation message based on points
+            showAppreciationMessage(totalPoints);
         }
     }
 
@@ -147,6 +155,57 @@ public class RewardsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadRewardsInfo();
+    }
+
+    /**
+     * Shows an appreciation message based on the child's total points.
+     * 
+     * @param totalPoints The child's total points
+     */
+    private void showAppreciationMessage(int totalPoints) {
+        String message;
+        if (totalPoints >= 100) {
+            message = "🌟 You're absolutely amazing! Keep up the fantastic work! 🌟";
+        } else if (totalPoints >= 50) {
+            message = "🎉 You're doing great! You're making us so proud! 🎉";
+        } else if (totalPoints >= 20) {
+            message = "👍 Well done! You're learning and growing every day! 👍";
+        } else if (totalPoints >= 10) {
+            message = "💫 Good start! Keep going, you're doing wonderful! 💫";
+        } else {
+            message = "✨ Welcome! Let's start earning some points together! ✨";
+        }
+        appreciationTextView.setText(message);
+    }
+
+    /**
+     * Shows a dialog with random chore and game suggestions.
+     */
+    private void showRandomDialog() {
+        String[] chores = {
+            "Clean your room", "Help with dishes", "Feed the pet", "Make your bed",
+            "Read a book", "Do homework", "Brush teeth", "Tidy toys",
+            "Help with laundry", "Set the table", "Water plants", "Be kind to siblings"
+        };
+        
+        String[] games = {
+            "Maths Game", "Spellings Game", "Chores", "Maze Game", "Shooter Game", "Hangman Game"
+        };
+        
+        String randomChore = chores[(int) (Math.random() * chores.length)];
+        String randomGame = games[(int) (Math.random() * games.length)];
+        
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("🎲 Random Challenge")
+                .setMessage("Here's a random challenge for you:\n\n" +
+                           "📝 Chore: " + randomChore + "\n" +
+                           "🎮 Game: " + randomGame + "\n\n" +
+                           "Complete both to earn extra points!")
+                .setPositiveButton("Accept Challenge", (dialog, which) -> {
+                    Toast.makeText(this, "Great! Go complete your challenge!", Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Maybe Later", null)
+                .show();
     }
 
     @Override

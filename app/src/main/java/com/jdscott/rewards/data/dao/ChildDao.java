@@ -46,7 +46,7 @@ public interface ChildDao {
      * @param name The child's name to search for
      * @return The child account if found, null otherwise
      */
-    @Query("SELECT * FROM children WHERE name = :name LIMIT 1")
+    @Query("SELECT * FROM children WHERE LOWER(name) = LOWER(:name) LIMIT 1")
     Child getChildByName(String name);
 
     /**
@@ -60,6 +60,15 @@ public interface ChildDao {
     LiveData<List<Child>> getAllChildren();
 
     /**
+     * Retrieves all child accounts synchronously.
+     * Used for immediate data access in background threads.
+     * 
+     * @return List containing all child accounts
+     */
+    @Query("SELECT * FROM children")
+    List<Child> getAllChildrenSync();
+
+    /**
      * Retrieves a child account by unique ID.
      * Used for direct child lookup when ID is known.
      * 
@@ -68,4 +77,22 @@ public interface ChildDao {
      */
     @Query("SELECT * FROM children WHERE id = :id")
     Child getChildById(int id);
+
+    /**
+     * Gets the count of all children in the database.
+     * Used for debugging purposes.
+     * 
+     * @return The total number of children
+     */
+    @Query("SELECT COUNT(*) FROM children")
+    int getChildCount();
+
+    /**
+     * Deletes a child account from the database.
+     * Used by admin to remove child accounts.
+     * 
+     * @param child The child account to delete
+     */
+    @Query("DELETE FROM children WHERE id = :childId")
+    void deleteChild(int childId);
 } 

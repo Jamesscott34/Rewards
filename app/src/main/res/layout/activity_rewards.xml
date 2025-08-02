@@ -99,6 +99,32 @@
             android:text="🎁 Redeem Toy (No limit)"
             android:textSize="16sp"
             android:padding="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/button_background"
+            android:textColor="@android:color/white" />
+
+        <!-- Appreciation Message -->
+        <TextView
+            android:id="@+id/tv_appreciation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✨ Welcome! Let's start earning some points together! ✨"
+            android:textSize="16sp"
+            android:textColor="@color/colorAccent"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@android:color/white"
+            android:elevation="2dp" />
+
+        <!-- Random Challenge Button -->
+        <Button
+            android:id="@+id/btn_random"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎲 Random Challenge"
+            android:textSize="16sp"
+            android:padding="16dp"
             android:background="@drawable/button_background"
             android:textColor="@android:color/white" />
 

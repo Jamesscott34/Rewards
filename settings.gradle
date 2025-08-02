@@ -1,0 +1,4 @@
+// Gradle Settings Configuration for Children's Rewards App
+
+rootProject.name = "rewards"
+include ':app'

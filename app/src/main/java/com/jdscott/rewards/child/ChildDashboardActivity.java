@@ -31,9 +31,10 @@ import com.jdscott.rewards.data.AppDatabase;
 import com.jdscott.rewards.data.entity.Child;
 import com.jdscott.rewards.games.maths.MathsGameActivity;
 import com.jdscott.rewards.games.spellings.SpellingsGameActivity;
-import com.jdscott.rewards.games.maze.MazeGameActivity;
-import com.jdscott.rewards.games.shooter.ShooterGameActivity;
-import com.jdscott.rewards.games.hangman.HangmanGameActivity;
+// TODO: Uncomment when these games are implemented
+// import com.jdscott.rewards.games.maze.MazeGameActivity;
+// import com.jdscott.rewards.games.shooter.ShooterGameActivity;
+// import com.jdscott.rewards.games.hangman.HangmanGameActivity;
 import com.jdscott.rewards.rewards.RewardsActivity;
 
 /**
@@ -80,6 +81,7 @@ public class ChildDashboardActivity extends AppCompatActivity {
         Button mazeButton = findViewById(R.id.btn_maze);
         Button shooterButton = findViewById(R.id.btn_shooter);
         Button hangmanButton = findViewById(R.id.btn_hangman);
+        Button choresButton = findViewById(R.id.btn_chores);
         Button logoutButton = findViewById(R.id.btn_logout);
 
         // Set up button click listeners
@@ -89,6 +91,7 @@ public class ChildDashboardActivity extends AppCompatActivity {
         mazeButton.setOnClickListener(v -> openGame(Constants.GAME_MAZE));
         shooterButton.setOnClickListener(v -> openGame(Constants.GAME_SHOOTER));
         hangmanButton.setOnClickListener(v -> openGame(Constants.GAME_HANGMAN));
+        choresButton.setOnClickListener(v -> openChores());
         logoutButton.setOnClickListener(v -> logout());
 
         // Load child information and points
@@ -143,14 +146,11 @@ public class ChildDashboardActivity extends AppCompatActivity {
                 intent = new Intent(this, SpellingsGameActivity.class);
                 break;
             case Constants.GAME_MAZE:
-                intent = new Intent(this, MazeGameActivity.class);
-                break;
             case Constants.GAME_SHOOTER:
-                intent = new Intent(this, ShooterGameActivity.class);
-                break;
             case Constants.GAME_HANGMAN:
-                intent = new Intent(this, HangmanGameActivity.class);
-                break;
+                // Show "Coming Soon" message for unimplemented games
+                android.widget.Toast.makeText(this, "Coming Soon! 🎮", android.widget.Toast.LENGTH_SHORT).show();
+                return;
         }
         
         // Start the game activity if intent was created
@@ -160,10 +160,35 @@ public class ChildDashboardActivity extends AppCompatActivity {
     }
 
     /**
+     * Opens the chores activity for the child.
+     */
+    private void openChores() {
+        Intent intent = new Intent(this, com.jdscott.rewards.child.ChoresActivity.class);
+        startActivity(intent);
+    }
+
+    /**
      * Logs out the current child user and returns to the main activity.
      * Clears session data and resets the activity stack.
      */
     private void logout() {
+        // Clear session data
+        preferences.edit()
+                .remove(Constants.PREF_CURRENT_USER_ID)
+                .remove(Constants.PREF_CURRENT_USER_TYPE)
+                .apply();
+
+        // Navigate to main activity and clear activity stack
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+    }
+
+    /**
+     * Handles the back button press to return to login screen.
+     */
+    @Override
+    public void onBackPressed() {
         // Clear session data
         preferences.edit()
                 .remove(Constants.PREF_CURRENT_USER_ID)

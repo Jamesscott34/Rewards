@@ -76,6 +76,9 @@ public class AdminLoginActivity extends AppCompatActivity {
 
         // Set up login button click listener
         loginButton.setOnClickListener(v -> attemptLogin());
+        
+        // Set activity title to be more family-friendly
+        setTitle("Parent Login");
     }
 
     /**
