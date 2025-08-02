@@ -46,25 +46,32 @@ public class RewardsActivity extends AppCompatActivity {
         toyRedeemButton.setOnClickListener(v -> showToyRedeemDialog());
         randomButton.setOnClickListener(v -> showRandomDialog());
 
+        // Load rewards info in background thread
         loadRewardsInfo();
     }
 
     private void loadRewardsInfo() {
         int childId = preferences.getInt(Constants.PREF_CURRENT_USER_ID, -1);
         if (childId != -1) {
-            int totalPoints = rewardsEngine.getTotalPoints(childId);
-            double euroBalance = rewardsEngine.getEuroBalance(childId);
-            double weeklyCash = rewardsEngine.getWeeklyCashAvailable(childId);
+            // Run database operations in background thread
+            new Thread(() -> {
+                int totalPoints = rewardsEngine.getTotalPoints(childId);
+                double euroBalance = rewardsEngine.getEuroBalance(childId);
+                double weeklyCash = rewardsEngine.getWeeklyCashAvailable(childId);
 
-            totalPointsTextView.setText("Total Points: " + totalPoints + " 🎯");
-            euroBalanceTextView.setText("Euro Balance: €" + String.format("%.2f", euroBalance) + " 💰");
-            weeklyCashTextView.setText("Weekly Cash Available: €" + String.format("%.2f", weeklyCash) + " 💸");
+                // Update UI on main thread
+                runOnUiThread(() -> {
+                    totalPointsTextView.setText("Total Points: " + totalPoints + " 🎯");
+                    euroBalanceTextView.setText("Euro Balance: €" + String.format("%.2f", euroBalance) + " 💰");
+                    weeklyCashTextView.setText("Weekly Cash Available: €" + String.format("%.2f", weeklyCash) + " 💸");
 
-            // Disable cash redeem button if no weekly cash available
-            cashRedeemButton.setEnabled(weeklyCash > 0);
-            
-            // Show appreciation message based on points
-            showAppreciationMessage(totalPoints);
+                    // Disable cash redeem button if no weekly cash available
+                    cashRedeemButton.setEnabled(weeklyCash > 0);
+                    
+                    // Show appreciation message based on points
+                    showAppreciationMessage(totalPoints);
+                });
+            }).start();
         }
     }
 
@@ -91,14 +98,21 @@ public class RewardsActivity extends AppCompatActivity {
                 double amount = Double.parseDouble(amountStr);
                 int childId = preferences.getInt(Constants.PREF_CURRENT_USER_ID, -1);
                 
-                if (rewardsEngine.canRedeemCash(childId, amount)) {
-                    rewardsEngine.redeemCash(childId, amount, "Cash redemption");
-                    dialog.dismiss();
-                    loadRewardsInfo();
-                    Toast.makeText(RewardsActivity.this, "Cash redeemed successfully!", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(RewardsActivity.this, "Amount exceeds weekly limit", Toast.LENGTH_SHORT).show();
-                }
+                // Run database operations in background thread
+                new Thread(() -> {
+                    boolean canRedeem = rewardsEngine.canRedeemCash(childId, amount);
+                    
+                    runOnUiThread(() -> {
+                        if (canRedeem) {
+                            rewardsEngine.redeemCash(childId, amount, "Cash redemption");
+                            dialog.dismiss();
+                            loadRewardsInfo();
+                            Toast.makeText(RewardsActivity.this, "Cash redeemed successfully!", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(RewardsActivity.this, "Amount exceeds weekly limit", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }).start();
             } catch (NumberFormatException e) {
                 Toast.makeText(this, "Please enter a valid amount", Toast.LENGTH_SHORT).show();
             }
@@ -132,17 +146,23 @@ public class RewardsActivity extends AppCompatActivity {
             try {
                 double toyValue = Double.parseDouble(toyValueStr);
                 int childId = preferences.getInt(Constants.PREF_CURRENT_USER_ID, -1);
-                int totalPoints = rewardsEngine.getTotalPoints(childId);
-                int requiredPoints = (int) (toyValue * Constants.POINTS_PER_EURO);
+                
+                // Run database operations in background thread
+                new Thread(() -> {
+                    int totalPoints = rewardsEngine.getTotalPoints(childId);
+                    int requiredPoints = (int) (toyValue * Constants.POINTS_PER_EURO);
 
-                if (totalPoints >= requiredPoints) {
-                    rewardsEngine.redeemToy(childId, toyName, toyValue, "Toy redemption: " + toyName);
-                    dialog.dismiss();
-                    loadRewardsInfo();
-                    Toast.makeText(RewardsActivity.this, "Toy redeemed successfully!", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(RewardsActivity.this, "Not enough points for this toy", Toast.LENGTH_SHORT).show();
-                }
+                    runOnUiThread(() -> {
+                        if (totalPoints >= requiredPoints) {
+                            rewardsEngine.redeemToy(childId, toyName, toyValue, "Toy redemption: " + toyName);
+                            dialog.dismiss();
+                            loadRewardsInfo();
+                            Toast.makeText(RewardsActivity.this, "Toy redeemed successfully!", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(RewardsActivity.this, "Not enough points for this toy", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }).start();
             } catch (NumberFormatException e) {
                 Toast.makeText(this, "Please enter a valid amount", Toast.LENGTH_SHORT).show();
             }

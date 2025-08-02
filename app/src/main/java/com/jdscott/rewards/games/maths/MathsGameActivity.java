@@ -168,8 +168,8 @@ public class MathsGameActivity extends AppCompatActivity {
     }
 
     /**
-     * Shows a hint for the current question.
-     * Costs 0.5 points and provides visual guidance.
+     * Shows a detailed hint for the current question.
+     * Costs 0.5 points and provides comprehensive step-by-step guidance.
      */
     private void showHint() {
         if (hintUsed) {
@@ -178,11 +178,11 @@ public class MathsGameActivity extends AppCompatActivity {
         }
 
         String hintMessage = generateHint();
-        
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("💡 Hint")
-                .setMessage(hintMessage + "\n\nThis will cost 0.5 points!")
-                .setPositiveButton("Use Hint", (dialog, which) -> {
+        builder.setTitle("💡 Detailed Math Help")
+                .setMessage(hintMessage + "\n\n⚠️ This will cost 0.5 points!")
+                .setPositiveButton("Use Hint (-0.5 points)", (dialog, which) -> {
                     currentScore = Math.max(0, currentScore - 1); // -0.5 points (rounded to -1 for simplicity)
                     hintUsed = true;
                     hintButton.setEnabled(false);
@@ -191,31 +191,105 @@ public class MathsGameActivity extends AppCompatActivity {
                     Toast.makeText(this, "Hint used! -0.5 points", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancel", null)
+                .setCancelable(true)
                 .show();
     }
 
     /**
-     * Generates a hint message based on the current operation.
-     * 
-     * @return A helpful hint message
+     * Generates a detailed hint message based on the current operation.
+     * Provides step-by-step instructions to help children understand how to solve the problem.
+     *
+     * @return A detailed hint message with step-by-step instructions
      */
     private String generateHint() {
+        StringBuilder hint = new StringBuilder();
+        hint.append("💡 Here's how to solve this step by step:\n\n");
+        
+        // Add difficulty-specific encouragement
+        switch (currentDifficulty) {
+            case "Easy":
+                hint.append("🌟 This is an EASY question - you can do it! 🌟\n\n");
+                break;
+            case "Medium":
+                hint.append("🎯 This is a MEDIUM question - take your time! 🎯\n\n");
+                break;
+            case "Hard":
+                hint.append("🏆 This is a HARD question - you're getting really good at math! 🏆\n\n");
+                break;
+        }
+        
         switch (currentOperation) {
             case "Addition":
-                return "Think: " + num1 + " plus " + num2 + "\n" +
-                       "You can count: " + num1 + " + " + num2 + " = ?";
+                hint.append("🔢 ADDITION: ").append(num1).append(" + ").append(num2).append("\n\n");
+                hint.append("Step 1: Start with the first number: ").append(num1).append("\n");
+                hint.append("Step 2: Count up ").append(num2).append(" more: ");
+                for (int i = 1; i <= num2; i++) {
+                    hint.append(num1 + i);
+                    if (i < num2) hint.append(", ");
+                }
+                hint.append("\n");
+                hint.append("Step 3: The answer is ").append(num1 + num2).append("\n\n");
+                hint.append("💡 Tip: You can also think of it as ").append(num1).append(" groups of 1 plus ").append(num2).append(" more = ").append(num1 + num2);
+                hint.append("\n\n🎉 Great job learning addition! 🎉");
+                break;
+                
             case "Subtraction":
-                return "Think: " + num1 + " minus " + num2 + "\n" +
-                       "You can count backwards: " + num1 + " - " + num2 + " = ?";
+                hint.append("🔢 SUBTRACTION: ").append(num1).append(" - ").append(num2).append("\n\n");
+                hint.append("Step 1: Start with the bigger number: ").append(num1).append("\n");
+                hint.append("Step 2: Count backwards ").append(num2).append(" times: ");
+                for (int i = 1; i <= num2; i++) {
+                    hint.append(num1 - i);
+                    if (i < num2) hint.append(", ");
+                }
+                hint.append("\n");
+                hint.append("Step 3: The answer is ").append(num1 - num2).append("\n\n");
+                hint.append("💡 Tip: Think of it as taking away ").append(num2).append(" from ").append(num1).append(" = ").append(num1 - num2);
+                hint.append("\n\n🎉 Great job learning subtraction! 🎉");
+                break;
+                
             case "Multiplication":
-                return "Think: " + num1 + " times " + num2 + "\n" +
-                       "You can add " + num1 + " to itself " + num2 + " times";
+                hint.append("🔢 MULTIPLICATION: ").append(num1).append(" × ").append(num2).append("\n\n");
+                hint.append("Step 1: Think of ").append(num1).append(" groups of ").append(num2).append("\n");
+                hint.append("Step 2: Add ").append(num1).append(" to itself ").append(num2).append(" times:\n");
+                for (int i = 1; i <= num2; i++) {
+                    hint.append("   ").append(i).append(" × ").append(num1).append(" = ").append(i * num1);
+                    if (i < num2) hint.append("\n");
+                }
+                hint.append("\n");
+                hint.append("Step 3: The answer is ").append(num1 * num2).append("\n\n");
+                hint.append("💡 Tip: ").append(num1).append(" × ").append(num2).append(" = ").append(num1 * num2).append(" (repeated addition)");
+                hint.append("\n\n🎉 Great job learning multiplication! 🎉");
+                break;
+                
             case "Division":
-                return "Think: " + num1 + " divided by " + num2 + "\n" +
-                       "How many groups of " + num2 + " make " + num1 + "?";
+                hint.append("🔢 DIVISION: ").append(num1).append(" ÷ ").append(num2).append("\n\n");
+                hint.append("Step 1: Think of sharing ").append(num1).append(" into ").append(num2).append(" equal groups\n");
+                hint.append("Step 2: How many in each group?\n");
+                hint.append("   ").append(num1).append(" ÷ ").append(num2).append(" = ?\n");
+                hint.append("Step 3: Count by ").append(num2).append("s until you reach ").append(num1).append(":\n");
+                for (int i = 1; i <= num1/num2; i++) {
+                    hint.append("   ").append(i).append(" × ").append(num2).append(" = ").append(i * num2);
+                    if (i * num2 < num1) hint.append(" (not enough)");
+                    else if (i * num2 == num1) hint.append(" ✓ (perfect!)");
+                    hint.append("\n");
+                }
+                hint.append("\n");
+                hint.append("Step 4: The answer is ").append(num1 / num2).append("\n\n");
+                hint.append("💡 Tip: ").append(num2).append(" × ").append(num1/num2).append(" = ").append(num1).append(" (check your answer!)");
+                hint.append("\n\n🎉 Great job learning division! 🎉");
+                break;
+                
             default:
-                return "Try to solve step by step!";
+                hint.append("🔢 Try to solve step by step!\n\n");
+                hint.append("Step 1: Read the question carefully\n");
+                hint.append("Step 2: Think about what operation to use\n");
+                hint.append("Step 3: Work it out step by step\n");
+                hint.append("Step 4: Check your answer makes sense");
+                hint.append("\n\n🎉 You're doing great! 🎉");
+                break;
         }
+        
+        return hint.toString();
     }
 
     /**

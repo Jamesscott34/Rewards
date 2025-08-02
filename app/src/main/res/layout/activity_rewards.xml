@@ -25,6 +25,10 @@
 
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp" />
+
     <!-- Content -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -57,6 +61,10 @@
                     android:gravity="center"
                     android:layout_marginBottom="12dp" />
 
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp" />
+
                 <TextView
                     android:id="@+id/tv_euro_balance"
                     android:layout_width="wrap_content"
@@ -66,6 +74,10 @@
                     android:textColor="@color/colorTextPrimary"
                     android:gravity="center"
                     android:layout_marginBottom="8dp" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp" />
 
                 <TextView
                     android:id="@+id/tv_weekly_cash"
@@ -80,6 +92,10 @@
 
         </androidx.cardview.widget.CardView>
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+
         <!-- Redemption Buttons -->
         <Button
             android:id="@+id/btn_cash_redeem"
@@ -92,6 +108,10 @@
             android:background="@drawable/button_background"
             android:textColor="@android:color/white" />
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <Button
             android:id="@+id/btn_toy_redeem"
             android:layout_width="match_parent"
@@ -102,6 +122,10 @@
             android:layout_marginBottom="16dp"
             android:background="@drawable/button_background"
             android:textColor="@android:color/white" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
 
         <!-- Appreciation Message -->
         <TextView
@@ -116,6 +140,10 @@
             android:padding="12dp"
             android:background="@android:color/white"
             android:elevation="2dp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
 
         <!-- Random Challenge Button -->
         <Button

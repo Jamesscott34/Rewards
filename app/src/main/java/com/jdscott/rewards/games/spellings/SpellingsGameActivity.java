@@ -70,6 +70,8 @@ public class SpellingsGameActivity extends AppCompatActivity {
     private String currentWord = "";
     private String currentSpelling = "";
     private StringBuilder userSpelling = new StringBuilder();
+    private String revealedLetter = "";
+    private int revealedPosition = 0;
     
     // Dictionary of words by difficulty
     private static final String[] EASY_WORDS = {
@@ -281,8 +283,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
         if (attempt.equals(currentWord.toLowerCase())) {
             correctAnswers++;
             currentStreak++;
-            currentScore += 10;
-            Toast.makeText(this, "Correct! +10 points", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Correct! Great spelling! 🎉", Toast.LENGTH_SHORT).show();
         } else {
             currentStreak = 0;
             Toast.makeText(this, "Wrong! The correct spelling was: " + currentWord, Toast.LENGTH_LONG).show();
@@ -327,8 +328,29 @@ public class SpellingsGameActivity extends AppCompatActivity {
         }
         
         currentWord = wordList[random.nextInt(wordList.length)];
-        wordTextView.setText(currentWord);
+        
+        // Reveal one random letter from the word
+        revealedPosition = random.nextInt(currentWord.length());
+        revealedLetter = String.valueOf(currentWord.charAt(revealedPosition));
+        
+        // Display the word with one letter revealed
+        displayWordWithRevealedLetter();
         updateWordDisplay();
+    }
+
+    /**
+     * Displays the word with one letter revealed and underscores for the rest.
+     */
+    private void displayWordWithRevealedLetter() {
+        StringBuilder display = new StringBuilder();
+        for (int i = 0; i < currentWord.length(); i++) {
+            if (i == revealedPosition) {
+                display.append(revealedLetter);
+            } else {
+                display.append("_");
+            }
+        }
+        wordTextView.setText(display.toString());
     }
 
     /**

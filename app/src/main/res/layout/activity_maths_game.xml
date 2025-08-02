@@ -32,6 +32,10 @@
             android:textColor="@color/colorTextSecondary" />
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <!-- Difficulty and Operation Selection -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -60,6 +64,10 @@
             android:layout_marginStart="8dp" />
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <!-- Question Section -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -81,6 +89,10 @@
             android:textColor="@color/colorTextPrimary"
             android:layout_marginBottom="16dp" />
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <Button
             android:id="@+id/btn_hint"
             android:layout_width="wrap_content"
@@ -90,6 +102,10 @@
             android:textColor="@android:color/white"
             android:textSize="14sp" />
     </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
 
     <!-- Answer Buttons -->
     <LinearLayout
@@ -126,6 +142,10 @@
                 android:layout_marginStart="6dp" />
         </LinearLayout>
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -155,12 +175,15 @@
         </LinearLayout>
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="24dp" />
+
     <!-- Stats Section -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="24dp"
         android:padding="16dp"
         android:background="@android:color/white"
         android:elevation="2dp">
@@ -174,6 +197,10 @@
             android:textColor="@color/colorTextSecondary"
             android:gravity="center" />
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <TextView
             android:id="@+id/tv_next_reward"
             android:layout_width="match_parent"
@@ -181,8 +208,7 @@
             android:text="Next reward in: 10 correct answers"
             android:textSize="14sp"
             android:textColor="@color/colorAccent"
-            android:gravity="center"
-            android:layout_marginTop="8dp" />
+            android:gravity="center" />
     </LinearLayout>
 
 </LinearLayout> 

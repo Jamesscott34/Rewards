@@ -32,6 +32,10 @@
             android:textColor="@color/colorTextSecondary" />
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <!-- Difficulty Selection -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -60,6 +64,10 @@
             android:layout_marginStart="8dp" />
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <!-- Word Display Section -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -74,20 +82,29 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Spell this word:"
+            android:text="One letter is revealed, spell the rest:"
             android:textSize="16sp"
             android:textColor="@color/colorTextSecondary"
             android:layout_marginBottom="16dp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
 
         <TextView
             android:id="@+id/tv_word"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="cat"
+            android:text="c_t"
             android:textSize="32sp"
             android:textStyle="bold"
             android:textColor="@color/colorTextPrimary"
+            android:fontFamily="monospace"
             android:layout_marginBottom="24dp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
 
         <TextView
             android:id="@+id/tv_spelling"
@@ -99,6 +116,10 @@
             android:textColor="@color/colorAccent"
             android:fontFamily="monospace"
             android:layout_marginBottom="16dp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -126,6 +147,10 @@
         </LinearLayout>
     </LinearLayout>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <!-- Letter Buttons Grid -->
     <ScrollView
         android:layout_width="match_parent"
@@ -152,6 +177,10 @@
                 <Button android:id="@+id/btn_letter_f" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="F" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" />
             </LinearLayout>
 
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="4dp" />
+
             <!-- Row 2: G-L -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -166,6 +195,10 @@
                 <Button android:id="@+id/btn_letter_k" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="K" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" android:layout_marginEnd="4dp" />
                 <Button android:id="@+id/btn_letter_l" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="L" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" />
             </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="4dp" />
 
             <!-- Row 3: M-R -->
             <LinearLayout
@@ -182,6 +215,10 @@
                 <Button android:id="@+id/btn_letter_r" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="R" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" />
             </LinearLayout>
 
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="4dp" />
+
             <!-- Row 4: S-X -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -196,6 +233,10 @@
                 <Button android:id="@+id/btn_letter_w" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="W" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" android:layout_marginEnd="4dp" />
                 <Button android:id="@+id/btn_letter_x" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="X" android:textSize="16sp" android:background="@drawable/button_background" android:textColor="@android:color/white" />
             </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="4dp" />
 
             <!-- Row 5: Y-Z -->
             <LinearLayout
@@ -212,12 +253,15 @@
         </LinearLayout>
     </ScrollView>
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp" />
+
     <!-- Stats Section -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="16dp"
         android:padding="16dp"
         android:background="@android:color/white"
         android:elevation="2dp">
@@ -231,6 +275,10 @@
             android:textColor="@color/colorTextSecondary"
             android:gravity="center" />
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <TextView
             android:id="@+id/tv_next_reward"
             android:layout_width="match_parent"
@@ -238,8 +286,7 @@
             android:text="Next reward in: 10 correct spellings"
             android:textSize="14sp"
             android:textColor="@color/colorAccent"
-            android:gravity="center"
-            android:layout_marginTop="8dp" />
+            android:gravity="center" />
     </LinearLayout>
 
 </LinearLayout> 

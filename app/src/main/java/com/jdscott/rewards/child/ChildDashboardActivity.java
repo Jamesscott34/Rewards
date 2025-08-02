@@ -31,8 +31,8 @@ import com.jdscott.rewards.data.AppDatabase;
 import com.jdscott.rewards.data.entity.Child;
 import com.jdscott.rewards.games.maths.MathsGameActivity;
 import com.jdscott.rewards.games.spellings.SpellingsGameActivity;
+import com.jdscott.rewards.games.maze.MazeGameActivity;
 // TODO: Uncomment when these games are implemented
-// import com.jdscott.rewards.games.maze.MazeGameActivity;
 // import com.jdscott.rewards.games.shooter.ShooterGameActivity;
 // import com.jdscott.rewards.games.hangman.HangmanGameActivity;
 import com.jdscott.rewards.rewards.RewardsActivity;
@@ -146,6 +146,8 @@ public class ChildDashboardActivity extends AppCompatActivity {
                 intent = new Intent(this, SpellingsGameActivity.class);
                 break;
             case Constants.GAME_MAZE:
+                intent = new Intent(this, MazeGameActivity.class);
+                break;
             case Constants.GAME_SHOOTER:
             case Constants.GAME_HANGMAN:
                 // Show "Coming Soon" message for unimplemented games

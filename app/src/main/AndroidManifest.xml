@@ -26,6 +26,7 @@
         <activity android:name=".rewards.RewardsActivity" />
         <activity android:name=".games.maths.MathsGameActivity" />
         <activity android:name=".games.spellings.SpellingsGameActivity" />
+        <activity android:name=".games.maze.MazeGameActivity" />
         <activity android:name=".admin.ChildDetailsActivity" />
 
     </application>

@@ -16,6 +16,10 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="12dp" />
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
     <ListView
         android:id="@+id/lv_chores"
         android:layout_width="match_parent"
@@ -25,11 +29,14 @@
         android:dividerHeight="1dp"
         android:background="@android:color/white" />
 
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="12dp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="12dp">
+        android:orientation="horizontal">
 
         <EditText
             android:id="@+id/et_custom_chore"
@@ -42,14 +49,17 @@
             android:textColor="@color/colorTextPrimary"
             android:textSize="16sp" />
 
+        <Space
+            android:layout_width="8dp"
+            android:layout_height="wrap_content" />
+
         <Button
             android:id="@+id/btn_add_chore"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Add"
             android:background="@drawable/button_background"
-            android:textColor="@android:color/white"
-            android:layout_marginStart="8dp" />
+            android:textColor="@android:color/white" />
     </LinearLayout>
 
 </LinearLayout>
