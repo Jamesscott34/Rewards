@@ -1,20 +1,26 @@
 package com.jdscott.rewards.games.spellings;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.jdscott.rewards.R;
 import com.jdscott.rewards.core.Constants;
 import com.jdscott.rewards.data.AppDatabase;
+import com.jdscott.rewards.data.entity.DictionaryWord;
 import com.jdscott.rewards.data.entity.GameSession;
 import com.jdscott.rewards.rewards.RewardsEngine;
 
+import java.util.ArrayList;
 import java.util.Random;
 
 /**
@@ -60,6 +66,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
     private Button newWordButton;
     private Button checkButton;
     private Button clearButton;
+    private Button voiceButton;
     
     // Game State
     private int currentScore = 0;
@@ -72,6 +79,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
     private StringBuilder userSpelling = new StringBuilder();
     private String revealedLetter = "";
     private int revealedPosition = 0;
+    private int missingLettersCount = 0;
     
     // Dictionary of words by difficulty
     private static final String[] EASY_WORDS = {
@@ -198,6 +206,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
 
         initializeViews();
         setupButtons();
+        initializeVoiceRecognition();
         generateNewWord();
         updateDisplay();
     }
@@ -215,6 +224,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
         newWordButton = findViewById(R.id.btn_new_word);
         checkButton = findViewById(R.id.btn_check);
         clearButton = findViewById(R.id.btn_clear);
+        voiceButton = findViewById(R.id.btn_voice);
         
         letterButtons = new Button[26];
         for (int i = 0; i < 26; i++) {
@@ -231,6 +241,7 @@ public class SpellingsGameActivity extends AppCompatActivity {
         newWordButton.setOnClickListener(v -> generateNewWord());
         checkButton.setOnClickListener(v -> checkSpelling());
         clearButton.setOnClickListener(v -> clearSpelling());
+        voiceButton.setOnClickListener(v -> startVoiceRecognition());
         
         for (int i = 0; i < letterButtons.length; i++) {
             final int letterIndex = i;
@@ -286,7 +297,8 @@ public class SpellingsGameActivity extends AppCompatActivity {
             Toast.makeText(this, "Correct! Great spelling! 🎉", Toast.LENGTH_SHORT).show();
         } else {
             currentStreak = 0;
-            Toast.makeText(this, "Wrong! The correct spelling was: " + currentWord, Toast.LENGTH_LONG).show();
+            // Check if the word exists in the custom dictionary
+            checkWordInDictionary(attempt);
         }
 
         updateDisplay();
@@ -295,6 +307,68 @@ public class SpellingsGameActivity extends AppCompatActivity {
         // Award points every 10 correct answers
         if (correctAnswers % 10 == 0 && correctAnswers > 0) {
             awardPoints();
+        }
+    }
+    
+    /**
+     * Checks if a word exists in the custom dictionary and asks parent for approval.
+     * 
+     * @param word The word to check
+     */
+    private void checkWordInDictionary(String word) {
+        new Thread(() -> {
+            int wordExists = database.dictionaryWordDao().wordExists(word);
+            if (wordExists > 0) {
+                // Word exists in dictionary, show correct message
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Correct! This word is in our dictionary! 🎉", Toast.LENGTH_LONG).show();
+                    correctAnswers++;
+                    currentStreak++;
+                    updateDisplay();
+                });
+            } else {
+                // Word not in dictionary, ask parent for approval
+                runOnUiThread(() -> {
+                    showDictionaryRequestDialog(word);
+                });
+            }
+        }).start();
+    }
+    
+    /**
+     * Shows a dialog asking the child if they want to ask their parent about this word.
+     * 
+     * @param word The word to ask about
+     */
+    private void showDictionaryRequestDialog(String word) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Word Not Found")
+                .setMessage("The word '" + word + "' is not in our dictionary. Would you like to ask your parent if this spelling is correct?")
+                .setPositiveButton("Ask Parent", (dialog, which) -> {
+                    requestParentApproval(word);
+                })
+                .setNegativeButton("Skip", (dialog, which) -> {
+                    Toast.makeText(this, "Wrong! The correct spelling was: " + currentWord, Toast.LENGTH_LONG).show();
+                })
+                .show();
+    }
+    
+    /**
+     * Requests parent approval for a word by adding it to the pending dictionary.
+     * 
+     * @param word The word to request approval for
+     */
+    private void requestParentApproval(String word) {
+        int childId = preferences.getInt(Constants.PREF_CURRENT_USER_ID, -1);
+        if (childId != -1) {
+            new Thread(() -> {
+                DictionaryWord dictionaryWord = new DictionaryWord(word, childId);
+                database.dictionaryWordDao().insert(dictionaryWord);
+                
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Word '" + word + "' sent to parent for approval! 📝", Toast.LENGTH_LONG).show();
+                });
+            }).start();
         }
     }
 
@@ -343,14 +417,22 @@ public class SpellingsGameActivity extends AppCompatActivity {
      */
     private void displayWordWithRevealedLetter() {
         StringBuilder display = new StringBuilder();
+        missingLettersCount = 0;
         for (int i = 0; i < currentWord.length(); i++) {
             if (i == revealedPosition) {
                 display.append(revealedLetter);
             } else {
                 display.append("_");
+                missingLettersCount++;
             }
         }
         wordTextView.setText(display.toString());
+        
+        // Update missing letters count display
+        TextView missingLettersTextView = findViewById(R.id.tv_missing_letters);
+        if (missingLettersTextView != null) {
+            missingLettersTextView.setText("Missing letters: " + missingLettersCount);
+        }
     }
 
     /**
@@ -416,5 +498,95 @@ public class SpellingsGameActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         rewardsEngine.shutdown();
+    }
+
+    // Voice Recognition Components
+    private ActivityResultLauncher<Intent> voiceRecognitionLauncher;
+
+    /**
+     * Initializes voice recognition functionality.
+     */
+    private void initializeVoiceRecognition() {
+        voiceRecognitionLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    handleVoiceResult(result.getData());
+                }
+            }
+        );
+    }
+
+    /**
+     * Starts voice recognition for letter input.
+     */
+    private void startVoiceRecognition() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Say a letter (A-Z)");
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        
+        try {
+            voiceRecognitionLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Voice recognition not available on this device", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Handles the result from voice recognition.
+     * 
+     * @param data The intent data containing voice recognition results
+     */
+    private void handleVoiceResult(Intent data) {
+        ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (results != null && !results.isEmpty()) {
+            String spokenText = results.get(0).toUpperCase().trim();
+            processVoiceInput(spokenText);
+        }
+    }
+
+    /**
+     * Processes voice input and converts it to letter input.
+     * 
+     * @param spokenText The text recognized from voice input
+     */
+    private void processVoiceInput(String spokenText) {
+        // Handle single letter input
+        if (spokenText.length() == 1) {
+            char letter = spokenText.charAt(0);
+            if (Character.isLetter(letter)) {
+                addLetter(Character.toLowerCase(letter));
+                Toast.makeText(this, "Added letter: " + letter, Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        // Handle spelled out letters (e.g., "A", "B", "C")
+        String[] letterWords = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+                               "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
+        
+        for (int i = 0; i < letterWords.length; i++) {
+            if (spokenText.equals(letterWords[i])) {
+                addLetter((char)('a' + i));
+                Toast.makeText(this, "Added letter: " + letterWords[i], Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        // Handle number words for letters (e.g., "one" = A, "two" = B, etc.)
+        String[] numberWords = {"ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
+                               "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY",
+                               "TWENTY ONE", "TWENTY TWO", "TWENTY THREE", "TWENTY FOUR", "TWENTY FIVE", "TWENTY SIX"};
+        
+        for (int i = 0; i < numberWords.length; i++) {
+            if (spokenText.equals(numberWords[i])) {
+                addLetter((char)('a' + i));
+                Toast.makeText(this, "Added letter: " + (char)('A' + i), Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        Toast.makeText(this, "Please say a letter (A-Z) or a number (1-26)", Toast.LENGTH_SHORT).show();
     }
 } 

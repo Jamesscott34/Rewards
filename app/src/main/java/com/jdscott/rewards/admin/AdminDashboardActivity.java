@@ -92,6 +92,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
         addChildButton.setOnClickListener(v -> showAddChildDialog());
         logoutButton.setOnClickListener(v -> logout());
         
+        // Set up dictionary management button
+        Button dictionaryButton = findViewById(R.id.btn_dictionary_management);
+        dictionaryButton.setOnClickListener(v -> openDictionaryManagement());
+        
         // Set activity title to be more family-friendly
         setTitle("Parent Dashboard");
 
@@ -251,6 +255,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
         Intent intent = new Intent(this, ChildDetailsActivity.class);
         intent.putExtra("child_id", child.getId());
         intent.putExtra("child_name", child.getName());
+        startActivity(intent);
+    }
+
+    /**
+     * Opens the dictionary management activity.
+     */
+    private void openDictionaryManagement() {
+        Intent intent = new Intent(this, DictionaryManagementActivity.class);
         startActivity(intent);
     }
 

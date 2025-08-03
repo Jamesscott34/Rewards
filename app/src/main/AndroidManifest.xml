@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Voice Recognition Permission -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -27,7 +30,12 @@
         <activity android:name=".games.maths.MathsGameActivity" />
         <activity android:name=".games.spellings.SpellingsGameActivity" />
         <activity android:name=".games.maze.MazeGameActivity" />
+        <activity android:name=".games.shooter.ShooterGameActivity" />
+        <activity android:name=".games.hangman.HangmanGameActivity" />
+        <activity android:name=".games.shooter3d.Shooter3DGameActivity" />
+        <activity android:name=".games.obstacle.ObstacleGameActivity" />
         <activity android:name=".admin.ChildDetailsActivity" />
+        <activity android:name=".admin.DictionaryManagementActivity" />
 
     </application>
 

@@ -1,11 +1,15 @@
 package com.jdscott.rewards.games.maths;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,6 +19,7 @@ import com.jdscott.rewards.data.AppDatabase;
 import com.jdscott.rewards.data.entity.GameSession;
 import com.jdscott.rewards.rewards.RewardsEngine;
 
+import java.util.ArrayList;
 import java.util.Random;
 
 /**
@@ -61,6 +66,7 @@ public class MathsGameActivity extends AppCompatActivity {
     private Button difficultyButton;
     private Button operationButton;
     private Button hintButton;
+    private Button voiceButton;
     
     // Game State
     private int currentScore = 0;
@@ -95,6 +101,7 @@ public class MathsGameActivity extends AppCompatActivity {
 
         initializeViews();
         setupButtons();
+        initializeVoiceRecognition();
         generateNewQuestion();
         updateDisplay();
     }
@@ -111,6 +118,7 @@ public class MathsGameActivity extends AppCompatActivity {
         difficultyButton = findViewById(R.id.btn_difficulty);
         operationButton = findViewById(R.id.btn_operation);
         hintButton = findViewById(R.id.btn_hint);
+        voiceButton = findViewById(R.id.btn_voice);
         
         answerButtons = new Button[4];
         answerButtons[0] = findViewById(R.id.btn_answer1);
@@ -126,6 +134,7 @@ public class MathsGameActivity extends AppCompatActivity {
         difficultyButton.setOnClickListener(v -> showDifficultyDialog());
         operationButton.setOnClickListener(v -> showOperationDialog());
         hintButton.setOnClickListener(v -> showHint());
+        voiceButton.setOnClickListener(v -> startVoiceRecognition());
         
         for (int i = 0; i < answerButtons.length; i++) {
             final int buttonIndex = i;
@@ -462,5 +471,90 @@ public class MathsGameActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         rewardsEngine.shutdown();
+    }
+
+    // Voice Recognition Components
+    private ActivityResultLauncher<Intent> voiceRecognitionLauncher;
+
+    /**
+     * Initializes voice recognition functionality.
+     */
+    private void initializeVoiceRecognition() {
+        voiceRecognitionLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    handleVoiceResult(result.getData());
+                }
+            }
+        );
+    }
+
+    /**
+     * Starts voice recognition for number input.
+     */
+    private void startVoiceRecognition() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Say a number (1-4) for your answer");
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        
+        try {
+            voiceRecognitionLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Voice recognition not available on this device", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Handles the result from voice recognition.
+     * 
+     * @param data The intent data containing voice recognition results
+     */
+    private void handleVoiceResult(Intent data) {
+        ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (results != null && !results.isEmpty()) {
+            String spokenText = results.get(0).toUpperCase().trim();
+            processVoiceInput(spokenText);
+        }
+    }
+
+    /**
+     * Processes voice input and converts it to answer selection.
+     * 
+     * @param spokenText The text recognized from voice input
+     */
+    private void processVoiceInput(String spokenText) {
+        // Handle direct number input (1, 2, 3, 4)
+        if (spokenText.matches("\\d+")) {
+            int number = Integer.parseInt(spokenText);
+            if (number >= 1 && number <= 4) {
+                checkAnswer(number - 1); // Convert to 0-based index
+                Toast.makeText(this, "Selected answer: " + number, Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        // Handle number words (one, two, three, four)
+        String[] numberWords = {"ONE", "TWO", "THREE", "FOUR"};
+        for (int i = 0; i < numberWords.length; i++) {
+            if (spokenText.equals(numberWords[i])) {
+                checkAnswer(i);
+                Toast.makeText(this, "Selected answer: " + (i + 1), Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        // Handle spelled out numbers (first, second, third, fourth)
+        String[] ordinalWords = {"FIRST", "SECOND", "THIRD", "FOURTH"};
+        for (int i = 0; i < ordinalWords.length; i++) {
+            if (spokenText.equals(ordinalWords[i])) {
+                checkAnswer(i);
+                Toast.makeText(this, "Selected answer: " + (i + 1), Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        
+        Toast.makeText(this, "Please say a number (1-4) or 'first', 'second', 'third', 'fourth'", Toast.LENGTH_SHORT).show();
     }
 } 

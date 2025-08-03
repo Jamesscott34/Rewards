@@ -93,6 +93,8 @@ public class RewardsEngine {
                 return correct * Constants.SHOOTER_POINTS_PER_LEVEL; // correct = levels completed
             case Constants.GAME_HANGMAN:
                 return (correct / 5) * Constants.HANGMAN_POINTS_PER_5_WORDS;
+            case Constants.GAME_OBSTACLE:
+                return correct * Constants.OBSTACLE_POINTS_PER_LEVEL; // correct = levels completed
             default:
                 return 0;
         }

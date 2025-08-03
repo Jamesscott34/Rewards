@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
@@ -22,6 +23,8 @@ import com.jdscott.rewards.data.AppDatabase;
 import com.jdscott.rewards.data.entity.GameSession;
 import com.jdscott.rewards.rewards.RewardsEngine;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -29,18 +32,20 @@ import java.util.Random;
  * 
  * This activity provides an interactive maze game where players can select their character
  * (Square, Circle, Triangle) and navigate through auto-generated mazes. Players start at
- * point A, reach the center (point B), then exit to point C to earn 1 point.
+ * point A, reach objectives, then exit to point C to earn 1 point.
  * 
  * Features include:
  * - Player selection (Square, Circle, Triangle)
  * - Auto-generated mazes with different layouts
- * - Three-stage completion (A -> B -> C)
+ * - Multiple objectives that must be collected
+ * - Dynamic map visibility (fog of war)
+ * - Three-stage completion (A -> Objectives -> C)
  * - Point system (1 point per completed maze)
  * - Touch-based navigation
  * - Visual feedback and animations
  * 
  * @author Development Team
- * @version 1.0.0
+ * @version 2.0.0
  * @since 2024
  */
 public class MazeGameActivity extends AppCompatActivity {
@@ -62,12 +67,20 @@ public class MazeGameActivity extends AppCompatActivity {
     private TextView levelTextView;
     private TextView scoreTextView;
     private TextView statsTextView;
+    private TextView objectivesTextView;
     private Button playerSelectButton;
     private Button newMazeButton;
     private Button upButton;
     private Button downButton;
     private Button leftButton;
     private Button rightButton;
+    
+    // Continuous movement variables
+    private boolean isMoving = false;
+    private int currentMoveDirectionX = 0;
+    private int currentMoveDirectionY = 0;
+    private android.os.Handler movementHandler;
+    private Runnable movementRunnable;
     
     // Game State
     private int currentLevel = 1;
@@ -83,13 +96,42 @@ public class MazeGameActivity extends AppCompatActivity {
     private float targetY = 300;
     private float exitX = 750;
     private float exitY = 550;
-    private int gameStage = 0; // 0: A->B, 1: B->C, 2: completed
+    private int gameStage = 0; // 0: A->Objectives, 1: Objectives->C, 2: completed
+    
+    // Objectives system
+    private List<Objective> objectives;
+    private int objectivesCollected = 0;
+    private int totalObjectives = 2; // Start with 2 objectives
+    
+    // Map visibility system
+    private boolean mapFullyVisible = true;
+    private boolean mapHidden = false;
+    private float visibilityRadius = 200; // Radius around player where map is visible
     
     // Maze walls (simplified for demo)
     private float[][] walls = new float[0][0];
     
     // Cell size for maze scaling
     private int cellSize = 30;
+    
+    // Maze grid for positioning
+    private char[][] mazeGrid;
+    
+    /**
+     * Represents an objective that the player must collect.
+     */
+    public static class Objective {
+        public float x, y;
+        public boolean collected;
+        public int id;
+        
+        public Objective(float x, float y, int id) {
+            this.x = x;
+            this.y = y;
+            this.collected = false;
+            this.id = id;
+        }
+    }
     
     /**
      * Called when the activity is first created.
@@ -109,6 +151,19 @@ public class MazeGameActivity extends AppCompatActivity {
         preferences = getSharedPreferences("RewardsApp", MODE_PRIVATE);
         rewardsEngine = new RewardsEngine(this);
         random = new Random();
+        objectives = new ArrayList<>();
+        
+        // Initialize movement system
+        movementHandler = new Handler();
+        movementRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (isMoving && !mazeCompleted) {
+                    movePlayer(currentMoveDirectionX, currentMoveDirectionY);
+                    movementHandler.postDelayed(this, 100); // Move every 100ms
+                }
+            }
+        };
 
         initializeViews();
         setupButtons();
@@ -124,12 +179,15 @@ public class MazeGameActivity extends AppCompatActivity {
         levelTextView = findViewById(R.id.tv_level);
         scoreTextView = findViewById(R.id.tv_score);
         statsTextView = findViewById(R.id.tv_stats);
+        objectivesTextView = findViewById(R.id.tv_objectives);
         playerSelectButton = findViewById(R.id.btn_player_select);
         newMazeButton = findViewById(R.id.btn_new_maze);
         upButton = findViewById(R.id.btn_up);
         downButton = findViewById(R.id.btn_down);
         leftButton = findViewById(R.id.btn_left);
         rightButton = findViewById(R.id.btn_right);
+        
+
         
         // Set up maze view
         mazeView.setGameActivity(this);
@@ -142,11 +200,66 @@ public class MazeGameActivity extends AppCompatActivity {
         playerSelectButton.setOnClickListener(v -> showPlayerSelectionDialog());
         newMazeButton.setOnClickListener(v -> generateNewMaze());
         
-        // Set up directional button listeners
-        upButton.setOnClickListener(v -> movePlayer(0, -1));
-        downButton.setOnClickListener(v -> movePlayer(0, 1));
-        leftButton.setOnClickListener(v -> movePlayer(-1, 0));
-        rightButton.setOnClickListener(v -> movePlayer(1, 0));
+        // Set up directional button listeners with continuous movement
+        setupDirectionalButton(upButton, 0, -1);
+        setupDirectionalButton(downButton, 0, 1);
+        setupDirectionalButton(leftButton, -1, 0);
+        setupDirectionalButton(rightButton, 1, 0);
+    }
+    
+    /**
+     * Sets up a directional button with continuous movement on long press.
+     * 
+     * @param button The button to set up
+     * @param dx X direction (-1 for left, 1 for right, 0 for no change)
+     * @param dy Y direction (-1 for up, 1 for down, 0 for no change)
+     */
+    private void setupDirectionalButton(Button button, int dx, int dy) {
+        // Single tap movement
+        button.setOnClickListener(v -> {
+            if (!isMoving) {
+                movePlayer(dx, dy);
+            }
+        });
+        
+        // Long press for continuous movement
+        button.setOnLongClickListener(v -> {
+            startContinuousMovement(dx, dy);
+            return true; // Consume the long press event
+        });
+        
+        // Stop movement when button is released
+        button.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                stopContinuousMovement();
+            }
+            return false; // Don't consume the touch event
+        });
+    }
+    
+    /**
+     * Starts continuous movement in the specified direction.
+     * 
+     * @param dx X direction
+     * @param dy Y direction
+     */
+    private void startContinuousMovement(int dx, int dy) {
+        if (mazeCompleted) return;
+        
+        isMoving = true;
+        currentMoveDirectionX = dx;
+        currentMoveDirectionY = dy;
+        
+        // Start the movement loop
+        movementHandler.post(movementRunnable);
+    }
+    
+    /**
+     * Stops continuous movement.
+     */
+    private void stopContinuousMovement() {
+        isMoving = false;
+        movementHandler.removeCallbacks(movementRunnable);
     }
 
     /**
@@ -172,33 +285,161 @@ public class MazeGameActivity extends AppCompatActivity {
         // Reset game state
         mazeCompleted = false;
         gameStage = 0;
-        playerX = 50;
-        playerY = 50;
+        objectivesCollected = 0;
         
-        // Generate target positions within the new maze structure
-        int mazeWidth = 21;
-        int mazeHeight = 21;
+        // Update objectives count based on level
+        updateObjectivesCount();
         
-        // Center target (Point B) - place in middle of maze
-        int centerRow = mazeHeight / 2;
-        int centerCol = mazeWidth / 2;
-        targetX = centerCol * cellSize + cellSize / 2;
-        targetY = centerRow * cellSize + cellSize / 2;
+        // Update map visibility based on level
+        updateMapVisibility();
         
-        // Exit target (Point C) - place near bottom-right
-        int exitRow = mazeHeight - 3;
-        int exitCol = mazeWidth - 3;
-        exitX = exitCol * cellSize + cellSize / 2;
-        exitY = exitRow * cellSize + cellSize / 2;
-        
-        // Generate random walls (simplified)
+        // Generate the maze first
         generateWalls();
+        
+        // Now place player and targets in valid positions
+        placePlayerAndTargets();
+        
+        // Generate objectives
+        generateObjectives();
         
         // Update display
         updateDisplay();
         mazeView.invalidate();
         
-        Toast.makeText(this, "New maze generated! Navigate to the center (⭐)", Toast.LENGTH_SHORT).show();
+        String objectiveText = totalObjectives == 1 ? "objective" : "objectives";
+        Toast.makeText(this, "New maze generated! Collect " + totalObjectives + " " + objectiveText + " (⭐)", Toast.LENGTH_SHORT).show();
+    }
+    
+    /**
+     * Updates the number of objectives based on the current level.
+     */
+    private void updateObjectivesCount() {
+        if (currentLevel >= 20) {
+            totalObjectives = 3; // 3 objectives after level 20
+        } else {
+            totalObjectives = 2; // 2 objectives initially
+        }
+    }
+    
+    /**
+     * Updates map visibility based on the current level.
+     */
+    private void updateMapVisibility() {
+        if (currentLevel % 10 == 0) {
+            // Every 10 levels: map disappears behind player
+            mapHidden = true;
+            mapFullyVisible = false;
+        } else if (currentLevel % 5 == 0) {
+            // Every 5 levels: sections of map are covered
+            mapHidden = false;
+            mapFullyVisible = false;
+        } else {
+            // Normal visibility
+            mapHidden = false;
+            mapFullyVisible = true;
+        }
+    }
+    
+    /**
+     * Places player and targets in valid maze positions (not on walls).
+     */
+    private void placePlayerAndTargets() {
+        int mazeWidth = mazeGrid[0].length;
+        int mazeHeight = mazeGrid.length;
+        
+        // Find valid starting position for player (top-left area)
+        boolean playerPlaced = false;
+        for (int y = 1; y < mazeHeight / 3; y++) {
+            for (int x = 1; x < mazeWidth / 3; x++) {
+                if (mazeGrid[y][x] == ' ') {
+                    playerX = x * cellSize + cellSize / 2;
+                    playerY = y * cellSize + cellSize / 2;
+                    playerPlaced = true;
+                    break;
+                }
+            }
+            if (playerPlaced) break;
+        }
+        
+        // Find valid position for center target (middle area)
+        boolean targetPlaced = false;
+        for (int y = mazeHeight / 3; y < 2 * mazeHeight / 3; y++) {
+            for (int x = mazeWidth / 3; x < 2 * mazeWidth / 3; x++) {
+                if (mazeGrid[y][x] == ' ') {
+                    targetX = x * cellSize + cellSize / 2;
+                    targetY = y * cellSize + cellSize / 2;
+                    targetPlaced = true;
+                    break;
+                }
+            }
+            if (targetPlaced) break;
+        }
+        
+        // Find valid position for exit (bottom-right area)
+        boolean exitPlaced = false;
+        for (int y = 2 * mazeHeight / 3; y < mazeHeight - 1; y++) {
+            for (int x = 2 * mazeWidth / 3; x < mazeWidth - 1; x++) {
+                if (mazeGrid[y][x] == ' ') {
+                    exitX = x * cellSize + cellSize / 2;
+                    exitY = y * cellSize + cellSize / 2;
+                    exitPlaced = true;
+                    break;
+                }
+            }
+            if (exitPlaced) break;
+        }
+    }
+    
+    /**
+     * Generates objectives at random positions in the maze.
+     */
+    private void generateObjectives() {
+        objectives.clear();
+        
+        int mazeWidth = mazeGrid[0].length;
+        int mazeHeight = mazeGrid.length;
+        
+        for (int i = 0; i < totalObjectives; i++) {
+            // Generate random position for objective
+            int row, col;
+            boolean validPosition = false;
+            
+            do {
+                row = random.nextInt(mazeHeight - 2) + 1; // Avoid edges
+                col = random.nextInt(mazeWidth - 2) + 1;
+                
+                // Check if position is on a wall
+                if (mazeGrid[row][col] != ' ') {
+                    continue;
+                }
+                
+                // Check if position is not too close to player start
+                float objX = col * cellSize + cellSize / 2;
+                float objY = row * cellSize + cellSize / 2;
+                float distanceFromStart = (float) Math.sqrt(
+                    Math.pow(objX - playerX, 2) + Math.pow(objY - playerY, 2)
+                );
+                
+                validPosition = distanceFromStart > 100; // At least 100 pixels from start
+                
+                // Also check distance from other objectives
+                for (Objective existing : objectives) {
+                    float distanceFromExisting = (float) Math.sqrt(
+                        Math.pow(objX - existing.x, 2) + Math.pow(objY - existing.y, 2)
+                    );
+                    if (distanceFromExisting < 80) {
+                        validPosition = false;
+                        break;
+                    }
+                }
+                
+            } while (!validPosition);
+            
+            float objX = col * cellSize + cellSize / 2;
+            float objY = row * cellSize + cellSize / 2;
+            
+            objectives.add(new Objective(objX, objY, i + 1));
+        }
     }
 
     /**
@@ -215,7 +456,7 @@ public class MazeGameActivity extends AppCompatActivity {
         int cellSize = Math.min(screenWidth / mazeWidth, screenHeight / mazeHeight);
         
         // Generate the maze using the provided algorithm
-        char[][] mazeGrid = generateMazeGrid(mazeWidth, mazeHeight);
+        mazeGrid = generateMazeGrid(mazeWidth, mazeHeight);
         
         // Convert maze grid to wall coordinates
         java.util.List<float[]> wallList = new java.util.ArrayList<>();
@@ -332,14 +573,15 @@ public class MazeGameActivity extends AppCompatActivity {
             if (!checkWallCollision(playerX + moveX, playerY + moveY)) {
                 playerX += moveX;
                 playerY += moveY;
+                
+                // Check for target/exit collision
+                checkTargetCollision();
+                
+                // Update display and redraw
+                updateDisplay();
+                mazeView.invalidate();
             }
         }
-        
-        // Check for target/exit collision
-        checkTargetCollision();
-        
-        // Redraw
-        mazeView.invalidate();
     }
     
     /**
@@ -363,7 +605,8 @@ public class MazeGameActivity extends AppCompatActivity {
             // Check for target/exit collision
             checkTargetCollision();
             
-            // Redraw
+            // Update display and redraw
+            updateDisplay();
             mazeView.invalidate();
         }
     }
@@ -377,6 +620,13 @@ public class MazeGameActivity extends AppCompatActivity {
      */
     private boolean checkWallCollision(float newX, float newY) {
         float playerRadius = 15;
+        
+        // Check if player is within maze bounds
+        if (newX < playerRadius || newY < playerRadius || 
+            newX > getResources().getDisplayMetrics().widthPixels - playerRadius ||
+            newY > getResources().getDisplayMetrics().heightPixels - playerRadius) {
+            return true;
+        }
         
         for (float[] wall : walls) {
             // Simple circle-line collision detection
@@ -421,20 +671,35 @@ public class MazeGameActivity extends AppCompatActivity {
     }
 
     /**
-     * Checks if the player has reached the target or exit.
+     * Checks if the player has reached objectives, target, or exit.
      */
     private void checkTargetCollision() {
         float playerRadius = 15;
         
         if (gameStage == 0) {
-            // Check if reached center (target B)
-            float dx = playerX - targetX;
-            float dy = playerY - targetY;
-            float distance = (float) Math.sqrt(dx * dx + dy * dy);
-            
-            if (distance < playerRadius + 20) {
-                gameStage = 1;
-                Toast.makeText(this, "Great! Now navigate to the exit (🚪)", Toast.LENGTH_SHORT).show();
+            // Check if reached objectives
+            for (Objective obj : objectives) {
+                if (!obj.collected) {
+                    float dx = playerX - obj.x;
+                    float dy = playerY - obj.y;
+                    float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < playerRadius + 20) {
+                        obj.collected = true;
+                        objectivesCollected++;
+                        Toast.makeText(this, "⭐ Objective " + obj.id + " collected!", Toast.LENGTH_SHORT).show();
+                        
+                        // Check if all objectives are collected
+                        if (objectivesCollected >= totalObjectives) {
+                            gameStage = 1;
+                            Toast.makeText(this, "All objectives collected! Now navigate to the exit (🚪)", Toast.LENGTH_SHORT).show();
+                        }
+                        
+                        updateDisplay();
+                        mazeView.invalidate();
+                        return;
+                    }
+                }
             }
         } else if (gameStage == 1) {
             // Check if reached exit (target C)
@@ -480,6 +745,20 @@ public class MazeGameActivity extends AppCompatActivity {
         scoreTextView.setText("Completed: " + completedMazes);
         statsTextView.setText("Attempts: " + totalAttempts + " | Success Rate: " + 
             (totalAttempts > 0 ? (completedMazes * 100 / totalAttempts) : 0) + "%");
+        
+        // Update objectives display
+        StringBuilder objectivesText = new StringBuilder("Objectives: ");
+        for (Objective obj : objectives) {
+            objectivesText.append(obj.id).append(" (").append(obj.collected ? "Collected" : "Pending").append("), ");
+        }
+        objectivesTextView.setText(objectivesText.toString());
+        
+        // Update player position display for debugging
+        if (statsTextView != null) {
+            statsTextView.setText("Attempts: " + totalAttempts + " | Success Rate: " + 
+                (totalAttempts > 0 ? (completedMazes * 100 / totalAttempts) : 0) + "% | Player: (" + 
+                (int)playerX + ", " + (int)playerY + ")");
+        }
     }
 
     // Getter methods for MazeView
@@ -493,6 +772,12 @@ public class MazeGameActivity extends AppCompatActivity {
     public float[][] getWalls() { return walls; }
     public int getGameStage() { return gameStage; }
     public boolean isMazeCompleted() { return mazeCompleted; }
+    public boolean isMapFullyVisible() { return mapFullyVisible; }
+    public boolean isMapHidden() { return mapHidden; }
+    public float getVisibilityRadius() { return visibilityRadius; }
+    public List<Objective> getObjectives() { return objectives; }
+    public int getObjectivesCollected() { return objectivesCollected; }
+    public int getTotalObjectives() { return totalObjectives; }
 
     /**
      * Called when the activity is being destroyed.
@@ -501,6 +786,15 @@ public class MazeGameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        
+        // Stop any ongoing movement
+        stopContinuousMovement();
+        
+        // Clean up movement handler
+        if (movementHandler != null) {
+            movementHandler.removeCallbacks(movementRunnable);
+        }
+        
         rewardsEngine.shutdown();
     }
 } 

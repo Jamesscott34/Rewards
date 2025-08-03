@@ -54,6 +54,17 @@
             android:text="➕ Add New Child"
             android:textSize="16sp"
             android:padding="16dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/button_background"
+            android:textColor="@android:color/white" />
+
+        <Button
+            android:id="@+id/btn_dictionary_management"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📚 Dictionary Management"
+            android:textSize="16sp"
+            android:padding="16dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/button_background"
             android:textColor="@android:color/white" />

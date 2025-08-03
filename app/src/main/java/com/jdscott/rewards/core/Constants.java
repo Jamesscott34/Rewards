@@ -32,6 +32,10 @@ public class Constants {
     public static final String GAME_SHOOTER = "SHOOTER";
     /** Identifier for the Hangman game */
     public static final String GAME_HANGMAN = "HANGMAN";
+    /** Identifier for the 3D Shooter game */
+    public static final String GAME_SHOOTER_3D = "SHOOTER_3D";
+    /** Identifier for the Obstacle game */
+    public static final String GAME_OBSTACLE = "OBSTACLE";
 
     // ==================== DIFFICULTY LEVELS ====================
     /** Beginner difficulty level for games */
@@ -68,6 +72,8 @@ public class Constants {
     public static final int SHOOTER_POINTS_PER_LEVEL = 1;
     /** Points awarded per 5 words guessed in Hangman game */
     public static final int HANGMAN_POINTS_PER_5_WORDS = 1;
+    /** Points awarded per level completed in Obstacle game */
+    public static final int OBSTACLE_POINTS_PER_LEVEL = 1;
 
     // ==================== MATH OPERATIONS ====================
     /** Addition operation for Maths game */
