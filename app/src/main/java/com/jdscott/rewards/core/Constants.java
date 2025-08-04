@@ -32,10 +32,28 @@ public class Constants {
     public static final String GAME_SHOOTER = "SHOOTER";
     /** Identifier for the Hangman game */
     public static final String GAME_HANGMAN = "HANGMAN";
-    /** Identifier for the 3D Shooter game */
-    public static final String GAME_SHOOTER_3D = "SHOOTER_3D";
     /** Identifier for the Obstacle game */
     public static final String GAME_OBSTACLE = "OBSTACLE";
+    /** Identifier for the Memory Match game */
+    public static final String GAME_MEMORY_MATCH = "MEMORY_MATCH";
+    /** Identifier for the Math Bubble game */
+    public static final String GAME_MATH_BUBBLE = "MATH_BUBBLE";
+    /** Identifier for the Spelling Bee game */
+    public static final String GAME_SPELLING_BEE = "SPELLING_BEE";
+    /** Identifier for the Telling Time game */
+    public static final String GAME_TELLING_TIME = "TELLING_TIME";
+    /** Identifier for the Sorting game */
+    public static final String GAME_SORTING = "SORTING";
+    /** Identifier for the Platformer game */
+    public static final String GAME_PLATFORMER = "PLATFORMER";
+    /** Identifier for the Color Catcher game */
+    public static final String GAME_COLOR_CATCHER = "COLOR_CATCHER";
+    /** Identifier for the Balloon Pop game */
+    public static final String GAME_BALLOON_POP = "BALLOON_POP";
+    /** Identifier for the Hidden Objects game */
+    public static final String GAME_HIDDEN_OBJECTS = "HIDDEN_OBJECTS";
+    /** Identifier for the Drawing Pad game */
+    public static final String GAME_DRAWING_PAD = "DRAWING_PAD";
 
     // ==================== DIFFICULTY LEVELS ====================
     /** Beginner difficulty level for games */
@@ -74,6 +92,26 @@ public class Constants {
     public static final int HANGMAN_POINTS_PER_5_WORDS = 1;
     /** Points awarded per level completed in Obstacle game */
     public static final int OBSTACLE_POINTS_PER_LEVEL = 1;
+    /** Points awarded per 5 matches completed in Memory Match game */
+    public static final int MEMORY_MATCH_POINTS_PER_5_MATCHES = 1;
+    /** Points awarded per 10 bubbles popped in Math Bubble game */
+    public static final int MATH_BUBBLE_POINTS_PER_10_POPS = 1;
+    /** Points awarded per 10 words completed in Spelling Bee game */
+    public static final int SPELLING_BEE_POINTS_PER_10_WORDS = 1;
+    /** Points awarded per 5 time questions in Telling Time game */
+    public static final int TELLING_TIME_POINTS_PER_5_QUESTIONS = 1;
+    /** Points awarded per 5 items sorted in Sorting game */
+    public static final int SORTING_POINTS_PER_5_ITEMS = 1;
+    /** Points awarded per 10 coins collected in Platformer game */
+    public static final int PLATFORMER_POINTS_PER_10_COINS = 1;
+    /** Points awarded per 10 objects caught in Color Catcher game */
+    public static final int COLOR_CATCHER_POINTS_PER_10_CATCHES = 1;
+    /** Points awarded per 10 balloons popped in Balloon Pop game */
+    public static final int BALLOON_POP_POINTS_PER_10_POPS = 1;
+    /** Points awarded per 5 objects found in Hidden Objects game */
+    public static final int HIDDEN_OBJECTS_POINTS_PER_5_FOUND = 1;
+    /** Points awarded per drawing completed in Drawing Pad game */
+    public static final int DRAWING_PAD_POINTS_PER_DRAWING = 1;
 
     // ==================== MATH OPERATIONS ====================
     /** Addition operation for Maths game */

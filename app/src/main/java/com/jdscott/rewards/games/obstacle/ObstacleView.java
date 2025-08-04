@@ -12,16 +12,17 @@ import android.view.View;
 import java.util.List;
 
 /**
- * Custom View for rendering the Obstacle Game
+ * Enhanced Custom View for rendering the Obstacle Game
  * 
  * This view handles all the visual rendering of the game including:
- * - Player character (square)
- * - Obstacles (rectangles)
- * - Game area and ground
- * - Visual effects and animations
+ * - Enhanced player character with better physics
+ * - Improved obstacles with better collision detection
+ * - Enhanced touch controls with screen area detection
+ * - Speed display and visual feedback
+ * - Game over state handling
  * 
  * @author Development Team
- * @version 1.0.0
+ * @version 2.0.0
  * @since 2024
  */
 public class ObstacleView extends View {
@@ -34,11 +35,7 @@ public class ObstacleView extends View {
     private Paint obstaclePaint;
     private Paint groundPaint;
     private Paint backgroundPaint;
-    
-    /** Touch handling variables */
-    private float touchStartX;
-    private float touchStartY;
-    private static final float TOUCH_SLOP = 50f;
+    private Paint textPaint;
     
     /**
      * Constructor for programmatic creation
@@ -70,7 +67,7 @@ public class ObstacleView extends View {
     private void init() {
         // Initialize paint objects
         playerPaint = new Paint();
-        playerPaint.setColor(Color.BLUE);
+        playerPaint.setColor(Color.GREEN);
         playerPaint.setStyle(Paint.Style.FILL);
         playerPaint.setAntiAlias(true);
         
@@ -80,14 +77,19 @@ public class ObstacleView extends View {
         obstaclePaint.setAntiAlias(true);
         
         groundPaint = new Paint();
-        groundPaint.setColor(Color.GREEN);
+        groundPaint.setColor(Color.BROWN);
         groundPaint.setStyle(Paint.Style.FILL);
         groundPaint.setAntiAlias(true);
         
         backgroundPaint = new Paint();
-        backgroundPaint.setColor(Color.LTGRAY);
+        backgroundPaint.setColor(Color.SKYBLUE);
         backgroundPaint.setStyle(Paint.Style.FILL);
         backgroundPaint.setAntiAlias(true);
+        
+        textPaint = new Paint();
+        textPaint.setColor(Color.WHITE);
+        textPaint.setTextSize(40);
+        textPaint.setAntiAlias(true);
     }
     
     /**
@@ -115,18 +117,24 @@ public class ObstacleView extends View {
         
         // Draw obstacles
         drawObstacles(canvas);
+        
+        // Draw UI elements
+        drawUI(canvas);
     }
     
     /**
-     * Draws the player character
+     * Draws the enhanced player character
      */
     private void drawPlayer(Canvas canvas) {
-        float playerX = gameActivity.getPlayerX();
-        float playerY = gameActivity.getPlayerY();
-        float playerWidth = gameActivity.getPlayerWidth();
-        float playerHeight = gameActivity.getPlayerHeight();
+        ObstacleGameActivity.Player player = gameActivity.getPlayer();
+        if (player == null) return;
         
-        // Draw player as a blue square
+        float playerX = player.getX();
+        float playerY = player.getY();
+        int playerWidth = player.getWidth();
+        int playerHeight = player.getHeight();
+        
+        // Draw player as a green square
         RectF playerRect = new RectF(playerX, playerY, playerX + playerWidth, playerY + playerHeight);
         canvas.drawRect(playerRect, playerPaint);
         
@@ -149,6 +157,16 @@ public class ObstacleView extends View {
         float mouthY = playerY + playerHeight * 0.7f;
         canvas.drawLine(playerX + playerWidth * 0.3f, mouthY, 
                        playerX + playerWidth * 0.7f, mouthY, mouthPaint);
+        
+        // Draw jumps remaining indicator
+        Paint jumpPaint = new Paint();
+        jumpPaint.setColor(Color.YELLOW);
+        jumpPaint.setStyle(Paint.Style.FILL);
+        
+        for (int i = 0; i < player.getJumpsLeft(); i++) {
+            float jumpX = playerX + (i * 15);
+            canvas.drawCircle(jumpX, playerY - 20, 5, jumpPaint);
+        }
     }
     
     /**
@@ -191,6 +209,26 @@ public class ObstacleView extends View {
         }
     }
     
+    /**
+     * Draws UI elements like speed and game over
+     */
+    private void drawUI(Canvas canvas) {
+        ObstacleGameActivity.Player player = gameActivity.getPlayer();
+        if (player == null) return;
+        
+        // Draw speed indicator
+        canvas.drawText("Speed: " + player.getSpeed(), 50, 80, textPaint);
+        
+        // Draw game over if player is dead
+        if (gameActivity.isPlayerDead()) {
+            Paint gameOverPaint = new Paint();
+            gameOverPaint.setColor(Color.RED);
+            gameOverPaint.setTextSize(80);
+            gameOverPaint.setAntiAlias(true);
+            canvas.drawText("Game Over", getWidth() / 2f - 150, getHeight() / 2f, gameOverPaint);
+        }
+    }
+    
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (gameActivity == null || !gameActivity.isGameActive()) {
@@ -200,41 +238,20 @@ public class ObstacleView extends View {
         float x = event.getX();
         float y = event.getY();
         
-        switch (event.getAction()) {
-            case MotionEvent.ACTION_DOWN:
-                touchStartX = x;
-                touchStartY = y;
-                return true;
-                
-            case MotionEvent.ACTION_MOVE:
-                float deltaX = x - touchStartX;
-                float deltaY = y - touchStartY;
-                
-                // Determine if this is a horizontal or vertical swipe
-                if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                    // Horizontal movement
-                    if (deltaX > TOUCH_SLOP) {
-                        // Swipe right
-                        gameActivity.moveRight();
-                    } else if (deltaX < -TOUCH_SLOP) {
-                        // Swipe left
-                        gameActivity.moveLeft();
-                    }
-                } else {
-                    // Vertical movement
-                    if (deltaY < -TOUCH_SLOP) {
-                        // Swipe up (jump)
-                        gameActivity.jump();
-                    }
-                }
-                return true;
-                
-            case MotionEvent.ACTION_UP:
-                // Stop movement when touch ends
-                // This could be handled in the activity if needed
-                return true;
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            // Enhanced touch controls with screen area detection
+            if (x < getWidth() / 3) {
+                // Left third of screen - slow down
+                gameActivity.moveLeft();
+            } else if (x > 2 * getWidth() / 3) {
+                // Right third of screen - speed up
+                gameActivity.moveRight();
+            } else {
+                // Middle third of screen - jump
+                gameActivity.jump();
+            }
         }
         
-        return super.onTouchEvent(event);
+        return true;
     }
 } 

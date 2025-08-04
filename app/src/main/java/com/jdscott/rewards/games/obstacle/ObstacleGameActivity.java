@@ -23,37 +23,23 @@ import com.jdscott.rewards.data.entity.GameSession;
 import com.jdscott.rewards.rewards.RewardsEngine;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-
-import com.jdscott.rewards.R;
-import com.jdscott.rewards.core.Constants;
-import com.jdscott.rewards.data.AppDatabase;
-import com.jdscott.rewards.data.entity.GameSession;
-import com.jdscott.rewards.rewards.RewardsEngine;
-
 /**
- * Obstacle Game Activity for Children's Rewards App
+ * Enhanced Obstacle Game Activity for Children's Rewards App
  * 
- * This activity provides an endless runner-style obstacle game where players
- * control a square character that must jump over randomly generated obstacles.
- * Players start on the left side and move right, jumping over obstacles to survive.
- * 
- * Features include:
- * - Player character (square) with left/right movement and jumping
- * - Randomly generated obstacles that the player must jump over
- * - Collision detection with obstacles
- * - Game reset when player hits an obstacle
- * - Progressive difficulty with increasing obstacle frequency
- * - Point system (1 point per level completed)
- * - Touch controls and button controls
- * - Visual feedback and animations
+ * This activity provides an improved endless runner-style obstacle game with:
+ * - Enhanced player physics with gravity and jumping
+ * - Better obstacle generation and collision detection
+ * - Improved touch controls with screen area detection
+ * - Speed control mechanics (speed up/slow down)
+ * - More responsive game loop
+ * - Better visual feedback
  * 
  * @author Development Team
- * @version 1.0.0
+ * @version 2.0.0
  * @since 2024
  */
 public class ObstacleGameActivity extends AppCompatActivity {
@@ -87,27 +73,27 @@ public class ObstacleGameActivity extends AppCompatActivity {
     private boolean gameActive = false;
     private boolean gamePaused = false;
     
-    // Player properties
-    private float playerX = 100;
-    private float playerY = 300;
-    private float playerWidth = 40;
-    private float playerHeight = 40;
+    // Enhanced Player properties
+    private float playerX = 200;
+    private float playerY = 700;
     private float playerVelocityY = 0;
     private float playerVelocityX = 0;
-    private boolean isJumping = false;
-    private boolean isGrounded = true;
+    private int playerWidth = 80;
+    private int playerHeight = 80;
+    private int playerSpeed = 10;
+    private int jumpsLeft = 2;
+    private boolean isDead = false;
     
-    // Game physics
-    private static final float GRAVITY = 0.8f;
-    private static final float JUMP_FORCE = -15f;
-    private static final float GROUND_Y = 300;
+    // Enhanced Game physics
+    private static final float GRAVITY = 1.5f;
+    private static final float JUMP_POWER = -30f;
+    private static final float GROUND_Y = 700;
     private static final float MOVE_SPEED = 3f;
     
-    // Obstacles
+    // Enhanced Obstacles
     private List<Obstacle> obstacles;
-    private float obstacleSpeed = 2f;
-    private int obstacleSpawnTimer = 0;
-    private int obstacleSpawnInterval = 120; // frames between obstacle spawns
+    private long lastObstacleTime = 0;
+    private static final long OBSTACLE_SPAWN_INTERVAL = 2000; // 2 seconds
     
     // Game area
     private float gameWidth = 800;
@@ -121,21 +107,21 @@ public class ObstacleGameActivity extends AppCompatActivity {
     private static final int GAME_TICK_RATE = 16; // ~60 FPS
     
     /**
-     * Obstacle class to represent barriers in the game
+     * Enhanced Obstacle class with better collision detection
      */
     public static class Obstacle {
         public float x, y, width, height;
         public boolean active;
         
-        public Obstacle(float x, float y, float width, float height) {
-            this.x = x;
-            this.y = y;
-            this.width = width;
-            this.height = height;
+        public Obstacle(int screenWidth, int screenHeight) {
+            this.x = screenWidth + new Random().nextInt(200);
+            this.y = 700;
+            this.width = 100;
+            this.height = 100;
             this.active = true;
         }
         
-        public void update(float speed) {
+        public void update(int speed) {
             x -= speed;
         }
         
@@ -143,10 +129,79 @@ public class ObstacleGameActivity extends AppCompatActivity {
             return x + width < 0;
         }
         
+        public boolean collidesWith(Player player) {
+            return RectF.intersects(player.getRect(), new RectF(x, y, x + width, y + height));
+        }
+        
         public RectF getBounds() {
             return new RectF(x, y, x + width, y + height);
         }
     }
+    
+    /**
+     * Enhanced Player class with better physics
+     */
+    public static class Player {
+        private float x = 200, y = 700;
+        private float vy = 0;
+        private int width = 80, height = 80;
+        private int speed = 10;
+        private int jumpsLeft = 2;
+        private boolean dead = false;
+        
+        public void update() {
+            vy += GRAVITY;
+            y += vy;
+            
+            if (y > GROUND_Y) {
+                y = GROUND_Y;
+                vy = 0;
+                jumpsLeft = 2;
+            }
+        }
+        
+        public void jump() {
+            if (jumpsLeft > 0) {
+                vy = JUMP_POWER;
+                jumpsLeft--;
+            }
+        }
+        
+        public void speedUp() {
+            speed += 2;
+            if (speed > 30) speed = 30;
+        }
+        
+        public void slowDown() {
+            speed -= 2;
+            if (speed < 2) speed = 2;
+        }
+        
+        public RectF getRect() {
+            return new RectF(x, y, x + width, y + height);
+        }
+        
+        public int getSpeed() {
+            return speed;
+        }
+        
+        public boolean isDead() {
+            return dead;
+        }
+        
+        public void setDead(boolean val) {
+            dead = val;
+        }
+        
+        public float getX() { return x; }
+        public float getY() { return y; }
+        public int getWidth() { return width; }
+        public int getHeight() { return height; }
+        public int getJumpsLeft() { return jumpsLeft; }
+    }
+    
+    // Player instance
+    private Player player;
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -159,6 +214,7 @@ public class ObstacleGameActivity extends AppCompatActivity {
         rewardsEngine = new RewardsEngine(this);
         random = new Random();
         obstacles = new ArrayList<>();
+        player = new Player();
         
         // Initialize UI
         initializeViews();
@@ -212,72 +268,6 @@ public class ObstacleGameActivity extends AppCompatActivity {
         rightButton.setOnClickListener(v -> moveRight());
         jumpButton.setOnClickListener(v -> jump());
         newGameButton.setOnClickListener(v -> startNewGame());
-        
-        // Set up continuous movement for buttons
-        setupContinuousMovement(leftButton, -1);
-        setupContinuousMovement(rightButton, 1);
-    }
-    
-    /**
-     * Sets up continuous movement for directional buttons
-     */
-    private void setupContinuousMovement(Button button, int direction) {
-        button.setOnTouchListener((v, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    startContinuousMovement(direction);
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    stopContinuousMovement();
-                    break;
-            }
-            return false;
-        });
-    }
-    
-    private boolean isMoving = false;
-    private int currentMoveDirection = 0;
-    private Handler movementHandler;
-    private Runnable movementRunnable;
-    
-    /**
-     * Starts continuous movement in the specified direction
-     */
-    private void startContinuousMovement(int direction) {
-        if (isMoving && currentMoveDirection == direction) return;
-        
-        isMoving = true;
-        currentMoveDirection = direction;
-        
-        if (movementHandler == null) {
-            movementHandler = new Handler();
-        }
-        
-        movementRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (isMoving && gameActive && !gamePaused) {
-                    playerVelocityX = direction * MOVE_SPEED;
-                    movementHandler.postDelayed(this, 16); // ~60 FPS
-                }
-            }
-        };
-        
-        movementHandler.post(movementRunnable);
-    }
-    
-    /**
-     * Stops continuous movement
-     */
-    private void stopContinuousMovement() {
-        isMoving = false;
-        currentMoveDirection = 0;
-        playerVelocityX = 0;
-        
-        if (movementHandler != null && movementRunnable != null) {
-            movementHandler.removeCallbacks(movementRunnable);
-        }
     }
     
     /**
@@ -286,18 +276,14 @@ public class ObstacleGameActivity extends AppCompatActivity {
     private void startNewGame() {
         gameActive = true;
         gamePaused = false;
+        isDead = false;
         
-        // Reset player position
-        playerX = 100;
-        playerY = GROUND_Y;
-        playerVelocityY = 0;
-        playerVelocityX = 0;
-        isJumping = false;
-        isGrounded = true;
+        // Reset player
+        player = new Player();
         
         // Clear obstacles
         obstacles.clear();
-        obstacleSpawnTimer = 0;
+        lastObstacleTime = 0;
         
         // Reset level if game over
         if (!gameActive) {
@@ -316,7 +302,7 @@ public class ObstacleGameActivity extends AppCompatActivity {
      */
     private void updateGame() {
         // Update player physics
-        updatePlayer();
+        player.update();
         
         // Update obstacles
         updateObstacles();
@@ -332,82 +318,38 @@ public class ObstacleGameActivity extends AppCompatActivity {
     }
     
     /**
-     * Updates player physics and movement
-     */
-    private void updatePlayer() {
-        // Apply gravity
-        if (!isGrounded) {
-            playerVelocityY += GRAVITY;
-        }
-        
-        // Update position
-        playerY += playerVelocityY;
-        playerX += playerVelocityX;
-        
-        // Ground collision
-        if (playerY >= GROUND_Y) {
-            playerY = GROUND_Y;
-            playerVelocityY = 0;
-            isGrounded = true;
-            isJumping = false;
-        }
-        
-        // Screen boundaries
-        if (playerX < 0) playerX = 0;
-        if (playerX > gameWidth - playerWidth) playerX = gameWidth - playerWidth;
-    }
-    
-    /**
      * Updates all active obstacles
      */
     private void updateObstacles() {
-        for (int i = obstacles.size() - 1; i >= 0; i--) {
-            Obstacle obstacle = obstacles.get(i);
-            obstacle.update(obstacleSpeed);
+        Iterator<Obstacle> iterator = obstacles.iterator();
+        while (iterator.hasNext()) {
+            Obstacle obstacle = iterator.next();
+            obstacle.update(player.getSpeed());
             
-            // Remove obstacles that are off screen
             if (obstacle.isOffScreen()) {
-                obstacles.remove(i);
+                iterator.remove();
             }
         }
     }
     
     /**
-     * Spawns new obstacles based on timer and level
+     * Spawns new obstacles based on timer
      */
     private void spawnObstacles() {
-        obstacleSpawnTimer++;
-        
-        if (obstacleSpawnTimer >= obstacleSpawnInterval) {
-            spawnObstacle();
-            obstacleSpawnTimer = 0;
-            
-            // Increase difficulty
-            obstacleSpawnInterval = Math.max(60, obstacleSpawnInterval - 2);
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastObstacleTime > OBSTACLE_SPAWN_INTERVAL) {
+            obstacles.add(new Obstacle((int)gameWidth, (int)gameHeight));
+            lastObstacleTime = currentTime;
         }
-    }
-    
-    /**
-     * Spawns a new obstacle
-     */
-    private void spawnObstacle() {
-        float obstacleWidth = 30 + random.nextFloat() * 20;
-        float obstacleHeight = 40 + random.nextFloat() * 30;
-        float obstacleX = gameWidth;
-        float obstacleY = GROUND_Y - obstacleHeight;
-        
-        Obstacle obstacle = new Obstacle(obstacleX, obstacleY, obstacleWidth, obstacleHeight);
-        obstacles.add(obstacle);
     }
     
     /**
      * Checks for collisions between player and obstacles
      */
     private void checkCollisions() {
-        RectF playerBounds = new RectF(playerX, playerY, playerX + playerWidth, playerY + playerHeight);
-        
         for (Obstacle obstacle : obstacles) {
-            if (obstacle.active && RectF.intersects(playerBounds, obstacle.getBounds())) {
+            if (obstacle.active && obstacle.collidesWith(player)) {
+                player.setDead(true);
                 gameOver();
                 return;
             }
@@ -419,10 +361,9 @@ public class ObstacleGameActivity extends AppCompatActivity {
      */
     private void checkLevelCompletion() {
         // Level is completed after surviving for a certain time
-        // For now, we'll use a simple time-based completion
         if (obstacles.size() > 0 && obstacles.get(obstacles.size() - 1).x < gameWidth * 0.5f) {
             // Check if we've survived long enough
-            if (obstacleSpawnTimer > obstacleSpawnInterval * 3) {
+            if (System.currentTimeMillis() - lastObstacleTime > OBSTACLE_SPAWN_INTERVAL * 3) {
                 completeLevel();
             }
         }
@@ -454,9 +395,6 @@ public class ObstacleGameActivity extends AppCompatActivity {
         // Award points
         awardPoints();
         
-        // Increase difficulty
-        obstacleSpeed += 0.5f;
-        
         // Show level completion dialog
         new AlertDialog.Builder(this)
             .setTitle("Level Complete!")
@@ -464,7 +402,7 @@ public class ObstacleGameActivity extends AppCompatActivity {
             .setPositiveButton("Continue", (dialog, which) -> {
                 // Reset for next level
                 obstacles.clear();
-                obstacleSpawnTimer = 0;
+                lastObstacleTime = 0;
                 updateDisplay();
             })
             .setCancelable(false)
@@ -487,7 +425,7 @@ public class ObstacleGameActivity extends AppCompatActivity {
      */
     public void moveLeft() {
         if (gameActive && !gamePaused) {
-            playerVelocityX = -MOVE_SPEED;
+            player.slowDown();
         }
     }
     
@@ -496,7 +434,7 @@ public class ObstacleGameActivity extends AppCompatActivity {
      */
     public void moveRight() {
         if (gameActive && !gamePaused) {
-            playerVelocityX = MOVE_SPEED;
+            player.speedUp();
         }
     }
     
@@ -504,10 +442,8 @@ public class ObstacleGameActivity extends AppCompatActivity {
      * Handles jumping
      */
     public void jump() {
-        if (gameActive && !gamePaused && isGrounded) {
-            playerVelocityY = JUMP_FORCE;
-            isGrounded = false;
-            isJumping = true;
+        if (gameActive && !gamePaused) {
+            player.jump();
         }
     }
     
@@ -525,15 +461,13 @@ public class ObstacleGameActivity extends AppCompatActivity {
     }
     
     // Getter methods for the view
-    public float getPlayerX() { return playerX; }
-    public float getPlayerY() { return playerY; }
-    public float getPlayerWidth() { return playerWidth; }
-    public float getPlayerHeight() { return playerHeight; }
+    public Player getPlayer() { return player; }
     public List<Obstacle> getObstacles() { return obstacles; }
     public float getGameWidth() { return gameWidth; }
     public float getGameHeight() { return gameHeight; }
     public float getGroundY() { return GROUND_Y; }
     public boolean isGameActive() { return gameActive; }
+    public boolean isPlayerDead() { return player.isDead(); }
     
     @Override
     protected void onPause() {
@@ -552,9 +486,6 @@ public class ObstacleGameActivity extends AppCompatActivity {
         super.onDestroy();
         if (gameHandler != null && gameRunnable != null) {
             gameHandler.removeCallbacks(gameRunnable);
-        }
-        if (movementHandler != null && movementRunnable != null) {
-            movementHandler.removeCallbacks(movementRunnable);
         }
     }
 } 

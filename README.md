@@ -52,7 +52,7 @@ rewards/
 │   │   │   ├── maze/        # Maze game
 │   │   │   ├── maths/       # Mathematics game
 │   │   │   ├── shooter/     # 2D Shooter game
-│   │   │   ├── shooter3d/   # 3D Shooter game
+
 │   │   │   └── spellings/   # Spellings game
 │   │   ├── rewards/         # Rewards system
 │   │   └── utils/           # Utility classes
@@ -100,12 +100,7 @@ rewards/
 - **Scoring**: 1 point per 5 correct words
 - **Educational Value**: Vocabulary expansion, letter recognition, deduction skills
 
-### 3D Shooter Game
-- **Purpose**: Advanced 3D spatial reasoning and coordination
-- **Features**: LibGDX 3D rendering, FPS controls, maze navigation
-- **Technology**: 3D graphics with collision detection
-- **Scoring**: 1 point per completed level
-- **Educational Value**: 3D spatial awareness, advanced problem-solving
+
 
 ## 💰 Rewards System
 

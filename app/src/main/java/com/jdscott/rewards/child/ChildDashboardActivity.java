@@ -34,7 +34,7 @@ import com.jdscott.rewards.games.spellings.SpellingsGameActivity;
 import com.jdscott.rewards.games.maze.MazeGameActivity;
 import com.jdscott.rewards.games.obstacle.ObstacleGameActivity;
 import com.jdscott.rewards.games.shooter.ShooterGameActivity;
-import com.jdscott.rewards.games.shooter3d.Shooter3DGameActivity;
+
 import com.jdscott.rewards.games.hangman.HangmanGameActivity;
 import com.jdscott.rewards.rewards.RewardsActivity;
 
@@ -81,7 +81,7 @@ public class ChildDashboardActivity extends AppCompatActivity {
         Button spellingsButton = findViewById(R.id.btn_spellings);
         Button mazeButton = findViewById(R.id.btn_maze);
         Button shooterButton = findViewById(R.id.btn_shooter);
-        Button shooter3DButton = findViewById(R.id.btn_shooter3d);
+
         Button hangmanButton = findViewById(R.id.btn_hangman);
         Button obstacleButton = findViewById(R.id.btn_obstacle);
         Button choresButton = findViewById(R.id.btn_chores);
@@ -93,7 +93,7 @@ public class ChildDashboardActivity extends AppCompatActivity {
         spellingsButton.setOnClickListener(v -> openGame(Constants.GAME_SPELLINGS));
         mazeButton.setOnClickListener(v -> openGame(Constants.GAME_MAZE));
         shooterButton.setOnClickListener(v -> openGame(Constants.GAME_SHOOTER));
-        shooter3DButton.setOnClickListener(v -> openGame(Constants.GAME_SHOOTER_3D));
+
         hangmanButton.setOnClickListener(v -> openGame(Constants.GAME_HANGMAN));
         obstacleButton.setOnClickListener(v -> openGame(Constants.GAME_OBSTACLE));
         choresButton.setOnClickListener(v -> openChores());
@@ -159,9 +159,7 @@ public class ChildDashboardActivity extends AppCompatActivity {
             case Constants.GAME_SHOOTER:
                 intent = new Intent(this, ShooterGameActivity.class);
                 break;
-            case Constants.GAME_SHOOTER_3D:
-                intent = new Intent(this, Shooter3DGameActivity.class);
-                break;
+
             case Constants.GAME_HANGMAN:
                 // Show "Coming Soon" message for unimplemented games
                 android.widget.Toast.makeText(this, "Coming Soon! 🎮", android.widget.Toast.LENGTH_SHORT).show();

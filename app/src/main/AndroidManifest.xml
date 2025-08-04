@@ -32,7 +32,7 @@
         <activity android:name=".games.maze.MazeGameActivity" />
         <activity android:name=".games.shooter.ShooterGameActivity" />
         <activity android:name=".games.hangman.HangmanGameActivity" />
-        <activity android:name=".games.shooter3d.Shooter3DGameActivity" />
+
         <activity android:name=".games.obstacle.ObstacleGameActivity" />
         <activity android:name=".admin.ChildDetailsActivity" />
         <activity android:name=".admin.DictionaryManagementActivity" />
